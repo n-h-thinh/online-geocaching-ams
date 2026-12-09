@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mô hình 3D THPT Chuyên Hà Nội - Amsterdam</title>
+<style>
+:root{--bg:#dbeafe;--card:rgba(255,255,255,.96);--ink:#334155;--head:#003366;--line:#cbd5e1;--soft:#f1f5f9;--ok:#16a34a;--bad:#dc2626;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:rgba(30,41,59,.97);--ink:#e2e8f0;--head:#93c5fd;--line:#475569;--soft:#334155}}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg)}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#header{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:430px;background:var(--card);color:var(--head);padding:10px 16px;border-radius:10px;pointer-events:none;box-shadow:0 4px 15px rgba(0,0,0,.15);border-left:5px solid #c85a32}
+h2{margin:0 0 3px;font-size:15px}#header p{margin:0;font-size:12px;color:var(--ink)}
+#side{position:absolute;top:calc(60px + env(safe-area-inset-top,0px));right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:25vw;min-width:340px;max-width:560px;display:flex;flex-direction:column;gap:10px;pointer-events:none;box-sizing:border-box}
+#side>*{pointer-events:auto}
+#panel{position:relative;flex:1 1 auto;min-height:0;overflow:auto;background:var(--card);color:var(--ink);border-radius:12px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.28);display:none;border-top:5px solid var(--head);font-size:15px;line-height:1.6;box-sizing:border-box}
+#panel h3{margin:0 30px 12px 0;color:var(--head);font-size:20px;line-height:1.3}
+#panel p{margin:8px 0}.m{opacity:.7;font-size:13px}
+.x{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px 6px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
+.tabs button.on{background:var(--head);color:var(--card);border-color:var(--head)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 16px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;cursor:pointer;font-size:15px;line-height:1.45;transition:border-color .15s,transform .1s}.opt:hover{border-color:var(--head)}.opt:active{transform:scale(.99)}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn{padding:10px 18px;border:0;border-radius:8px;background:var(--head);color:var(--card);cursor:pointer;font-size:14px;font-weight:600;margin:8px 6px 0 0}
+.btn.s{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+input[type=text],input[type=password],textarea,select{width:100%;box-sizing:border-box;margin:4px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px}
+.row{display:flex;gap:10px;align-items:center}.row input[type=radio]{margin:0;width:18px;height:18px;flex:none}
+.qi{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.qi button{border:0;background:none;color:var(--bad);cursor:pointer;font-size:14px}
+.label-tag{position:absolute;background:rgba(0,51,102,.9);color:#fff;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:600;pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap}
+.label-tag.sub{background:rgba(180,83,45,.92)}
+#tools{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;display:flex;gap:8px;z-index:5}
+#lt,#mn,#pg,#pw{padding:7px 12px;border:0;border-radius:8px;background:var(--card);color:var(--head);font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.15)}
+canvas{z-index:0}#labels{z-index:4}#header,#lt{z-index:5}#side{z-index:6}
+body.menu #header,body.menu #tools,body.menu #labels,body.menu #side{display:none!important}
+#menu{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(10,30,70,.35),rgba(10,30,70,.62));backdrop-filter:blur(9px) saturate(1.2);-webkit-backdrop-filter:blur(9px) saturate(1.2);padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+body.menu #menu{display:flex}
+.mbox{width:min(440px,100%);text-align:center;color:#fff}
+.pin{font-size:42px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+#menu h1{margin:4px 0 2px;font-size:clamp(34px,7vw,56px);letter-spacing:.5px;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.msub{margin:0 0 34px;opacity:.9;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+.mbtn{font:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .15s,background .15s}
+.mbtn:hover{background:rgba(255,255,255,.3);transform:translateY(-1px)}
+.mbtn.big{display:block;width:100%;padding:18px;font-size:20px;background:#c85a32;border-color:#e07a52;box-shadow:0 8px 24px rgba(200,90,50,.5)}
+.mbtn.big:hover{background:#d96a40}
+.mrow{display:flex;gap:10px;margin-top:12px}.mrow .mbtn{flex:1}
+.modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
+.modal.on{display:flex}
+.mdl{width:min(480px,100%);background:var(--card);color:var(--ink);border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:13px;line-height:1.5}
+.mdl h3{margin:0 0 8px;color:var(--head);font-size:16px}
+label.btn{display:inline-block}
+.opt.sel{border-color:var(--head);box-shadow:inset 0 0 0 1px var(--head)}
+.box{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+.box.ref{border-color:var(--ok)}
+.row input[type=checkbox]{margin:0;width:18px;height:18px;flex:none}
+textarea{resize:vertical}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:12px;margin-left:4px;white-space:nowrap}
+#panel .qtext{font-size:18px;line-height:1.5;margin:10px 0 14px}
+@media (max-width:700px){#side{top:auto;left:12px;width:auto;min-width:0;max-width:none;max-height:75vh}#panel{padding:16px;font-size:14px}#panel h3{font-size:17px}#panel .qtext{font-size:16px}#prog{padding:16px;font-size:14px}}
+#pg{display:none}body.play #pg{display:inline-block}body.pg #pg{background:var(--head);color:var(--card)}
+#prog{display:none;position:relative;flex:1 1 auto;min-height:0;overflow:auto;background:var(--card);color:var(--ink);border-radius:12px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.28);border-top:5px solid #c85a32;font-size:15px;line-height:1.5;box-sizing:border-box}
+body.play.pg #prog{display:block}body.play.pg #panel{display:none!important}
+#prog h3{margin:0 30px 6px 0;color:var(--head);font-size:20px}#prog p{margin:6px 0}#prog .x{top:12px;right:14px;font-size:20px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:7px 0 3px}.bar b{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.bar.big{height:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:8px 0 4px}.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i,.dots i{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:6px;background:var(--line);color:var(--ink);font-style:normal;font-size:12px;font-weight:600;text-align:center}
+.legend i{width:12px;height:12px;border-radius:3px}
+.dots i.ok,.legend i.ok{background:var(--ok);color:#fff}.dots i.no,.legend i.no{background:var(--bad);color:#fff}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 4px}
+.pr{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:12px;padding:12px 14px;margin:10px 0 0;cursor:pointer;font:inherit}
+.pr .hd{display:flex;align-items:center;gap:12px}
+.ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1}
+.pr .tt{flex:1;min-width:0}.pr .nm{font-weight:600;font-size:15px;line-height:1.3}.pr .cnt{flex:none;font-weight:700;font-size:15px}
+.pr:hover{border-color:var(--head)}.pr.on{border-color:var(--head);box-shadow:inset 0 0 0 1px var(--head)}
+.pr.full .cnt{color:var(--ok)}.pr.full .ic{border-color:var(--ok)}
+.dots i.sk,.legend i.sk{background:#f59e0b;color:#fff}.pr.empty{opacity:.7}
+.rw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.chip b{background:var(--head);color:var(--card);border-radius:999px;min-width:20px;padding:0 6px;text-align:center;font-size:12px;line-height:20px}
+.chip:disabled{opacity:.45;cursor:not-allowed}.chip:not(:disabled):hover{border-color:var(--head)}
+.box.hint{border-color:#f59e0b;background:rgba(245,158,11,.13)}
+.opt.gone{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.gift{color:var(--ok);font-weight:600;animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.giftbox{font-size:64px;line-height:1.1;text-align:center;margin:14px 0 6px;animation:wob 1.6s ease-in-out infinite}
+.giftbox.open{animation:pop .5s ease-out}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.dots i.gf{box-sizing:border-box;background:var(--soft);border:1px dashed var(--line);font-size:13px;line-height:22px}
+.dots i.gf.got{background:#fde68a;border:1px solid #f59e0b}
+.legend i.gf{width:auto;height:auto;background:none;border:0;font-size:13px;line-height:1}
+.qi.qi2{display:block}.qi .qh{display:flex;justify-content:space-between;gap:10px}.qi .hi{margin:6px 0 2px;font-size:13px}
+#veil{position:fixed;inset:0;z-index:6;background:rgba(10,16,28,.40);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .25s}
+#side{z-index:7}#tools{z-index:8}
+body.quizing:not(.pg) #veil{opacity:1;pointer-events:auto}
+body.menu #veil{display:none}
+body.quizing:not(.pg) #side{top:0;left:0;right:0;bottom:0;width:auto;min-width:0;max-width:none;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
+body.quizing:not(.pg) #panel{flex:0 1 auto;width:min(680px,100%);max-height:100%;padding:24px 28px;border-radius:18px;font-size:16px;box-shadow:0 24px 70px rgba(0,0,0,.5);animation:pop .3s ease-out}
+body.quizing:not(.pg) #panel h3{font-size:22px}
+body.quizing:not(.pg) #panel .qtext{font-size:21px}
+@media (max-width:700px){body.quizing:not(.pg) #panel{padding:18px;font-size:15px}body.quizing:not(.pg) #panel .qtext{font-size:18px}}
+.pr.perfect{border-color:var(--ok)}.pr.perfect .ic{background:var(--ok);border-color:var(--ok)}
+.bar.big.area b{background:var(--head)}
+#pw{display:none}body.edit #pw{display:inline-block}
+.pwst{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+#toast{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-12px);max-width:min(520px,92vw);background:var(--card);color:var(--ink);border-left:5px solid var(--bad);border-radius:10px;padding:12px 16px;box-shadow:0 12px 34px rgba(0,0,0,.4);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;font-size:15px;line-height:1.5}
+#toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#toast .btn{margin:8px 0 0}
+.pr.locked{opacity:.8;border-style:dashed}.pr.locked .ic{filter:grayscale(1)}
+#labels .locked::before{content:'🔒 '}
+.pr{box-sizing:border-box}
+.chh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.lsb{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;margin:7px 0;padding:11px 14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;cursor:pointer;font:inherit}
+.lsb:hover{border-color:var(--head)}.lsb.dn{border-color:var(--ok)}.lsb .lt{font-weight:600}.lsb .bar{grid-column:1/-1;margin:5px 0 0}
+.lrow{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:8px;cursor:pointer}.lrow:hover span:first-child{text-decoration:underline}
+.chp{font-size:12px;opacity:.75;margin-top:10px;font-weight:600}
+.chs{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--soft)}
+.chs .row{margin:4px 0}.chs input.chn{margin:0;font-weight:600}
+.lse{display:flex;align-items:center;gap:6px;margin:4px 0;padding:4px 6px;border-radius:8px;border:1px solid transparent}
+.lse.on{border-color:var(--head);background:var(--card)}.lse input.lsn{flex:1;min-width:0;margin:0}
+.lsel{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12px;white-space:nowrap}
+.lse.on .lsel{background:var(--head);color:var(--card);border-color:var(--head)}
+.mini{border:0;background:none;color:var(--bad);cursor:pointer;font-size:13px;white-space:nowrap}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body class="menu">
+<div id="header"><p id="hp">Kéo để xoay · Lăn chuột/2 ngón để thu phóng · WASD hoặc phím mũi tên để di chuyển · Chạm vào tòa nhà để xem thông tin, làm bài và soạn câu hỏi</p></div>
+<div id="toast"></div>
+<div id="veil"></div>
+<div id="side"><div id="prog"></div><div id="panel"></div></div>
+<div id="tools"><button id="pw">🔓 Đặt mật khẩu</button><button id="pg">📊 Tiến độ</button><button id="mn">☰ Menu</button><button id="lt">Ẩn thẻ tên</button></div>
+<div id="labels"></div>
+<div id="menu"><div class="mbox">
+ <div class="pin">📍</div>
+ <h1>Online Geocaching</h1>
+ <p class="msub">THPT Chuyên Hà Nội - Amsterdam</p>
+ <button class="mbtn big" id="m-play">▶ Bắt đầu làm bài</button>
+ <div class="mrow"><button class="mbtn" id="m-add">＋ Thêm câu hỏi</button><button class="mbtn" id="m-io">⇅ Xuất / Nhập file</button></div>
+</div></div>
+<script type="application/json" id="seed">null</script>
+<div id="io" class="modal"><div class="mdl">
+ <h3>Xuất / Nhập câu hỏi</h3>
+ <p>Xuất ra một <b>tệp HTML mới</b> đã chứa sẵn toàn bộ câu hỏi và thông tin khu vực bạn vừa chỉnh sửa. Mở tệp đó là dùng được ngay, không cần nhập lại. Mật khẩu đặt cho phần soạn câu hỏi <b>không</b> được đưa vào tệp. Bạn cũng có thể nhập lại dữ liệu từ một tệp HTML đã xuất (hoặc tệp JSON cũ).</p>
+ <textarea id="iotxt" rows="6" placeholder="Mã HTML (khi cần sao chép thủ công) hoặc nội dung JSON"></textarea>
+ <div><button class="btn" id="io-exp">Xuất file HTML mới</button><label class="btn s">Chọn file để nhập<input type="file" id="io-file" accept=".html,.htm,text/html,.json,application/json" hidden></label><button class="btn s" id="io-imp">Nhập từ ô văn bản</button><button class="btn s" id="io-show">Hiện mã HTML để sao chép</button><button class="btn s" id="io-close">Đóng</button></div>
+ <p id="io-msg" class="m"></p>
+</div></div>
+<div id="pwm" class="modal"><div class="mdl">
+ <h3>🔒 Mật khẩu cho phần đặt câu hỏi</h3>
+ <p>Khi đã đặt mật khẩu, học sinh <b>không thể vào</b> phần <b>＋ Thêm câu hỏi</b> và <b>⇅ Xuất / Nhập file</b> (nơi hiển thị đáp án) nếu không biết mật khẩu. Học sinh vẫn làm bài bình thường. Phần này tự khóa lại khi bấm <b>Bắt đầu làm bài</b>, bấm <b>Khóa ngay</b> hoặc tải lại trang. Mật khẩu không được lưu (chỉ lưu dấu kiểm tra một chiều). Nếu quên, chỉ còn cách xóa dữ liệu trang trong trình duyệt (sẽ mất cả câu hỏi đã lưu trong trình duyệt).</p>
+ <input type="password" id="pw1" placeholder="Mật khẩu (ít nhất 6 ký tự)" autocomplete="new-password">
+ <input type="password" id="pw2" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+ <div><button class="btn" id="pw-save">Lưu mật khẩu</button><button class="btn s" id="pw-lock">Khóa ngay</button><button class="btn s" id="pw-clear">Gỡ mật khẩu</button><button class="btn s" id="pw-close">Đóng</button></div>
+ <p id="pw-msg" class="m"></p>
+</div></div>
+<div id="unl" class="modal"><div class="mdl">
+ <h3>🔒 Cần nhập mật khẩu</h3>
+ <p id="ul-note">Phần soạn câu hỏi đang được bảo vệ. Nhập mật khẩu để tiếp tục.</p>
+ <input type="password" id="ul-pw" placeholder="Mật khẩu" autocomplete="off">
+ <div><button class="btn" id="ul-ok">Mở khóa</button><button class="btn s" id="ul-cancel">Hủy</button></div>
+ <p id="ul-msg" class="m"></p>
+</div></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+
+/* Bản gốc của trang (chụp ngay khi script bắt đầu chạy, trước khi script thay đổi DOM) + dữ liệu đã nhúng sẵn nếu tệp này được xuất ra từ một phiên bản đã chỉnh sửa */
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const SEED=(()=>{try{return JSON.parse(document.getElementById('seed').textContent)}catch(e){return null}})();
+
+/* ===== DỮ LIỆU ĐỊA ĐIỂM + CÂU HỎI (a = chỉ số đáp án đúng, bắt đầu từ 0) ===== */
+const L = {
+  A:{t:'Tòa A',d:'Khu lớp học khối chuyên Tự nhiên và các phòng thí nghiệm Lý - Hóa - Sinh, nằm ở dãy bên phải trục đa năng, phía gần chỗ để xe và cổng chính. Tòa nhà 5 tầng (tầng hầm, tầng 1-4), có đường hầm đi xuyên qua. Phía nam là sảnh dài, phần kéo dài của cầu thang lớn trục đa năng tới hết tòa A, đồng thời là nóc của đường hầm. Bên phải hầm là vườn bụi cây dạng bậc thang, song song với cầu thang lớn; cuối vườn có cầu thang nối lên sảnh dài.',q:[{q:'Tòa A chủ yếu phục vụ khối chuyên nào?',o:['Tự nhiên','Xã hội','Ngoại ngữ'],a:0},{q:'Tòa A có mấy tầng (tính cả tầng hầm)?',o:['5 tầng','3 tầng','2 tầng'],a:0}]},
+  B:{t:'Tòa B',d:'Khu lớp học khối chuyên Toán - Tin và phòng máy tính, nằm giữa sân bóng rổ và chỗ để xe. Tòa nhà 5 tầng (tầng hầm, tầng 1-4), có đường hầm đi xuyên qua.',q:[{q:'Tòa B có hệ thống phòng nào?',o:['Phòng máy tính','Bể bơi','Sân khấu'],a:0},{q:'Tòa B có mấy tầng (tính cả tầng hầm)?',o:['5 tầng','3 tầng','2 tầng'],a:0}]},
+  C:{t:'Tòa C',d:'Khu lớp học khối chuyên Xã hội (Văn, Sử, Địa) và Ngoại ngữ, nằm phía trên sân bóng rổ. Tòa nhà 5 tầng (tầng hầm, tầng 1-4), có đường hầm đi xuyên qua.',q:[{q:'Môn nào thuộc khu Tòa C?',o:['Ngữ văn','Vật lý','Tin học'],a:0},{q:'Tòa C có mấy tầng (tính cả tầng hầm)?',o:['5 tầng','3 tầng','2 tầng'],a:0}]},
+  K:{t:'Tòa K',d:'Tòa nhà 4 tầng (tầng hầm + 3 tầng trên) ở phía trên cùng của trục đa năng, nối với trục đa năng bằng hai cây cầu thép xếp chồng lên nhau (ván sắt, có lan can hai bên) ở tầng 2 và tầng 3, đồng thời nối sang tòa T bằng một cầu nối.',q:[{q:'Tòa K được nối sang tòa nhà nào bằng cầu nối?',o:['Tòa T','Tòa A','Hội trường'],a:0},{q:'Có mấy cây cầu nối ở các tầng trên giữa trục đa năng và tòa K?',o:['2 cây','1 cây','3 cây'],a:0,h:'Một cây ở tầng 2, một cây ở tầng 3.'}]},
+  T:{t:'Tòa T',d:'Tòa nhà 4 tầng (tầng hầm + 3 tầng trên) có các góc bo tròn ở góc trên bên phải khuôn viên, nối với tòa K bằng một cầu nối và nằm cạnh vườn địa lý.',q:[{q:'Tòa T có đặc điểm hình dáng gì?',o:['Các góc bo tròn','Hình tròn hoàn toàn','Hình chữ L'],a:0},{q:'Tòa T có mấy tầng (tính cả tầng hầm)?',o:['4 tầng','3 tầng','5 tầng'],a:0}]},
+  gym:{t:'Nhà Thể Chất',d:'Nhà thể chất nằm song song với tòa K ở phía bắc khuôn viên, phía trên sân pickleball và sân bóng đá, có mái uốn lượn và tháp biểu tượng cao vút.',q:[{q:'Nhà thể chất có đặc điểm mái như thế nào?',o:['Mái lượn sóng','Mái bằng','Mái vòm tròn'],a:0}]},
+  pickle:{t:'Sân Pickleball',d:'Sân pickleball nhỏ nằm bên cạnh góc trên trái của sân bóng đá, được chia đôi bởi một tấm lưới ở giữa.',q:[{q:'Sân pickleball nằm cạnh sân nào?',o:['Sân bóng đá','Sân bóng rổ','Vườn hoa'],a:0}]},
+  field:{t:'Sân Bóng Đá',d:'Sân cỏ có hai khung thành, kéo dài lên gần nhà thể chất, nằm cạnh trục đa năng; sân pickleball nằm bên cạnh góc trên trái.',q:[{q:'Sân bóng đá nằm cạnh sân nào ở bên trái?',o:['Sân pickleball','Sân bóng rổ','Vườn địa lý'],a:0}]},
+  track:{t:'Đường Chạy Điền Kinh',d:'Đường chạy thẳng màu đỏ chạy dọc theo phía bên trái khuôn viên, ngay cạnh hàng cây và bụi cây.',q:[{q:'Đường chạy điền kinh có màu gì?',o:['Màu đỏ','Màu xanh','Màu vàng'],a:0}]},
+  gate:{t:'Cổng Chính',d:'Cổng chào chính của trường, hướng ra đường Hoàng Minh Giám.',q:[{q:'Cổng chính của trường hướng ra đường nào?',o:['Hoàng Minh Giám','Láng Hạ','Trần Duy Hưng'],a:0,h:'Tên đường nằm trong phần Thông tin của khu vực này.'},{t:'key',q:'Bạn tìm thấy chiếc chìa khóa của Hội Trường Lớn!',k:'hall'}]},
+  hall:{t:'Hội Trường Lớn (700 chỗ)',d:'Khối nhà mái vòm tròn ở góc dưới bên trái khuôn viên, nối với trục đa năng bằng một cây cầu thép có lan can, đối diện tòa A ở phía bên kia trục. Mặt sau hướng ra sân trường có bục sân khấu lớn.',q:[{q:'Hội trường lớn có bao nhiêu chỗ ngồi?',o:['700','300','1200'],a:0,h:'Con số này có ngay trong tên của khu vực.'},{t:'reward',q:'Bạn trả lời tốt lắm! Mở quà để nhận một gợi ý nhé.',r:'hint'},{t:'short',q:'Mái của Hội Trường Lớn có hình dạng gì?',a:['mái vòm','vòm tròn','mái vòm tròn','hình vòm']}]},
+  court:{t:'Sân Bóng Rổ',d:'Sân bóng rổ ngoài trời nằm giữa tòa C và tòa B, có sàn kẻ vạch và 2 cột rổ ở hai đầu sân.',q:[{q:'Sân bóng rổ có mấy cột rổ?',o:['2','1','4'],a:0}]},
+  parking:{t:'Chỗ Để Xe',d:'Bãi để xe máy và xe đạp nằm giữa tòa B và tòa A.',q:[{q:'Chỗ để xe nằm giữa hai tòa nào?',o:['Tòa B và tòa A','Tòa K và tòa T','Tòa C và tòa B'],a:0},{q:'Chỗ để xe của trường chủ yếu dành cho loại xe nào?',o:['Xe máy và xe đạp','Xe tải','Xe buýt'],a:0}]},
+  geo:{t:'Vườn Địa Lý',d:'Khu vườn học tập nằm cạnh tòa T, có bụi cây, hàng rào và cột chỉ gió để quan sát hướng gió.',q:[{q:'Cột chỉ gió trong vườn dùng để làm gì?',o:['Xác định hướng gió','Đo nhiệt độ','Đo lượng mưa'],a:0},{t:'reward',q:'Quà bất ngờ dành cho bạn!',r:'fifty'},{t:'multi',q:'Vườn Địa Lý có những gì? (chọn tất cả đáp án đúng)',o:['Bụi cây','Hàng rào','Cột chỉ gió','Bể bơi'],a:[0,1,2]}]},
+  yard:{t:'Sân Trường',d:'Sân trường rộng phía trên hội trường, có cột cờ với lá cờ đỏ sao vàng và nhìn thẳng vào bục sân khấu ở mặt sau hội trường.',q:[{q:'Lá cờ trên cột cờ của sân trường có biểu tượng gì?',o:['Ngôi sao vàng','Mặt trời','Bông hoa'],a:0}]},
+  flower:{t:'Vườn Hoa',d:'Vườn hoa nằm ở góc dưới bên trái khuôn viên, phía dưới hội trường.',q:[{q:'Vườn hoa nằm gần khu vực nào?',o:['Hội trường','Tòa T','Nhà thể chất'],a:0}]},
+  bus:{t:'Bến Xe Buýt',d:'Bến xe buýt nằm trên vỉa hè phía trước trường, ngay cạnh đường Hoàng Minh Giám.',q:[{q:'Bến xe buýt nằm ở đâu?',o:['Trên vỉa hè trước trường','Trong hội trường','Trên sân thượng'],a:0}]},
+  study:{t:'Green Study Corner',d:'Góc học tập ngoài trời ở giữa sảnh dài của tòa A, có tủ sách, ba bộ bàn ghế và hai chiếc dù xanh đặt giữa các bàn để đọc sách, học nhóm.',q:[{q:'Green Study Corner nằm ở đâu?',o:['Giữa sảnh dài của tòa A','Trong hội trường','Cạnh sân bóng đá'],a:0}]},
+  corridor:{t:'Trục Đa Năng',d:'Khối nhà trung tâm chạy dọc khuôn viên, kết nối tòa K ở phía trên với các tòa C, B, A và hội trường; có giếng trời dọc suốt chiều dài. Tòa nhà 5 tầng (tầng hầm, tầng 1-4); kéo dài về phía bắc vượt qua tòa C; hai cây cầu thép xếp chồng ở tầng 2 và tầng 3 dẫn sang tòa K.',q:[]}
+};
+/* ===== CẤU TRÚC: khu vực → chương → bài → câu hỏi ===== */
+function uid(){return Math.random().toString(36).slice(2,9)}
+function lessonsOf(k){const r=[];(L[k].ch||[]).forEach((c,ci)=>(c.ls||[]).forEach((ls,li)=>r.push({c,ci,ls,li})));return r}
+function itemsOf(k){return lessonsOf(k).flatMap(x=>x.ls.q)}
+function findLesson(id){for(const k in L)for(const x of lessonsOf(k))if(x.ls.id===id)return Object.assign({k},x);return null}
+function ensureIds(){for(const k in L)(L[k].ch||[]).forEach(c=>{c.id=c.id||uid();c.ls=c.ls||[];c.ls.forEach(l=>{l.id=l.id||uid();l.q=l.q||[]})})}
+for(const k in L){const q=L[k].q||[];delete L[k].q;L[k].ch=[{t:'Chương 1',ls:[{t:'Bài 1',q}]}]}
+{ /* tách vài khu vực mẫu thành nhiều bài / nhiều chương để minh họa */
+  const hl=L.hall.ch[0].ls[0],sp=hl.q.findIndex(x=>x.t==='short');if(sp>0)L.hall.ch[0].ls.push({t:'Bài 2',q:hl.q.splice(sp)});
+  const gs=L.geo.ch[0].ls[0],mu=gs.q.findIndex(x=>x.t==='multi');if(mu>0)L.geo.ch.push({t:'Chương 2',ls:[{t:'Bài 1',q:gs.q.splice(mu)}]});
+}
+try{
+  const s=JSON.parse(localStorage.getItem('school-ch')||'null');
+  if(s){for(const k in s)if(L[k]&&Array.isArray(s[k]))L[k].ch=s[k].filter(c=>c&&Array.isArray(c.ls)).map(c=>({id:c.id,t:String(c.t||'Chương'),ls:c.ls.map(l=>({id:l.id,t:String(l.t||'Bài'),q:Array.isArray(l.q)?l.q.filter(x=>x&&x.q):[]}))}))}
+  else{const s2=JSON.parse(localStorage.getItem('school-q')||'null');   /* dữ liệu cũ: mỗi khu vực một danh sách câu hỏi */
+    if(s2)for(const k in s2)if(L[k]&&Array.isArray(s2[k]))L[k].ch=[{t:'Chương 1',ls:[{t:'Bài 1',q:s2[k].filter(x=>x&&x.q)}]}]}
+}catch(e){}
+{ /* câu hỏi mẫu của bản cũ (nếu còn lưu trong trình duyệt): cập nhật cho khớp bản đồ mới */
+  const ren={'Dãy Nhà A chủ yếu phục vụ khối chuyên nào?':'Tòa A chủ yếu phục vụ khối chuyên nào?','Dãy Nhà B có hệ thống phòng nào?':'Tòa B có hệ thống phòng nào?','Môn nào thuộc khu Dãy Nhà C?':'Môn nào thuộc khu Tòa C?','Nhà thi đấu có đặc điểm mái như thế nào?':'Nhà thể chất có đặc điểm mái như thế nào?'};
+  for(const k in L)(L[k].ch||[]).forEach(c=>(c.ls||[]).forEach(l=>(l.q||[]).forEach(x=>{if(x&&ren[x.q])x.q=ren[x.q];
+    if(k==='field'&&x&&x.q==='Quanh sân bóng là gì?'){x.q='Sân bóng đá nằm cạnh sân nào ở bên trái?';x.o=['Sân pickleball','Sân bóng rổ','Vườn địa lý'];x.a=0}})));
+}
+ensureIds();
+const SHORT={corridor:'Trục Đa Năng',hall:'Hội Trường 700',gym:'Nhà Thể Chất',track:'Đường Chạy',pickle:'Pickleball',bus:'Bến Xe Buýt'};
+const OLDINFO={"corridor": {"t": ["Trục Hành Lang Chính", "Trục Đa Năng"], "d": ["Trục nhà trung tâm kết nối các dãy nhà A - B - C - D, có giếng trời dọc suốt chiều dài.", "Khối nhà trung tâm chạy dọc khuôn viên, kết nối tòa K ở phía trên với các tòa C, B, A và hội trường; có giếng trời dọc suốt chiều dài. Tòa nhà 5 tầng (tầng hầm, tầng 1-4).", "Khối nhà trung tâm chạy dọc khuôn viên, kết nối tòa K ở phía trên với các tòa C, B, A và hội trường; có giếng trời dọc suốt chiều dài. Tòa nhà 5 tầng (tầng hầm, tầng 1-4); hai cầu nối ở tầng 2 và tầng 3 dẫn sang tòa K.", "Khối nhà trung tâm chạy dọc khuôn viên, kết nối tòa K ở phía trên với các tòa C, B, A và hội trường; có giếng trời dọc suốt chiều dài. Tòa nhà 5 tầng (tầng hầm, tầng 1-4); hai cây cầu thép ở tầng 2 và tầng 3 dẫn sang tòa K."]}, "B": {"t": ["Dãy Nhà B", "Tòa B"], "d": ["Khu lớp học khối chuyên Toán - Tin và phòng máy tính.", "Khu lớp học khối chuyên Toán - Tin và phòng máy tính, nằm giữa sân bóng rổ và chỗ để xe. Tòa nhà 5 tầng (tầng hầm, tầng 1-4).", "Khu lớp học khối chuyên Toán - Tin và phòng máy tính, nằm giữa sân bóng rổ và chỗ để xe. Tòa nhà 5 tầng (tầng hầm, tầng 1-4), có đường hầm đi xuyên qua."]}, "court": {"t": ["Sân Bóng Rổ"], "d": ["Sân bóng rổ ngoài trời có sàn bê tông màu kẻ vạch và 2 cột rổ ở hai đầu sân.", "Sân bóng rổ ngoài trời nằm giữa tòa C và tòa B, có sàn kẻ vạch và 2 cột rổ ở hai đầu sân."]}, "gate": {"t": ["Cổng Chính"], "d": ["Cổng chào chính của trường, hướng ra đường Hoàng Minh Giám."]}, "T": {"t": ["Tòa T"], "d": ["Tòa nhà có các góc bo tròn ở góc trên bên phải khuôn viên, nối với tòa K bằng một cầu nối và nằm cạnh vườn địa lý.", "Tòa nhà 4 tầng (tầng hầm + 3 tầng trên) có các góc bo tròn ở góc trên bên phải khuôn viên, nối với tòa K bằng một cầu nối và nằm cạnh vườn địa lý."]}, "K": {"t": ["Tòa K"], "d": ["Tòa nhà ở phía trên cùng của trục đa năng, nối với trục bằng một hành lang và nối sang tòa T bằng một cầu nối.", "Tòa nhà 4 tầng (tầng hầm + 3 tầng trên) ở phía trên cùng của trục đa năng, nối với trục bằng một hành lang tầng trệt và hai cầu nối ở tầng 2 và tầng 3, đồng thời nối sang tòa T bằng một cầu nối.", "Tòa nhà 4 tầng (tầng hầm + 3 tầng trên) ở phía trên cùng của trục đa năng, nối với trục đa năng bằng hai cây cầu thép (ván sắt, có lan can hai bên) ở tầng 2 và tầng 3, đồng thời nối sang tòa T bằng một cầu nối."]}, "pickle": {"t": ["Sân Pickleball"], "d": ["Sân pickleball nhỏ nằm cạnh sân bóng đá, được chia đôi bởi một tấm lưới ở giữa.", "Sân pickleball nhỏ nằm bên cạnh góc trên trái của sân bóng đá, được chia đôi bởi một tấm lưới ở giữa."]}, "flower": {"t": ["Vườn Hoa"], "d": ["Vườn hoa nằm ở góc dưới bên trái khuôn viên, phía dưới hội trường."]}, "D": {"t": ["Dãy Nhà D"], "d": ["Khu lớp học khối THCS và các phòng học chức năng."]}, "geo": {"t": ["Vườn Địa Lý"], "d": ["Khu vườn học tập bên phải Hội Trường Lớn, có bụi cây, hàng rào và cột chỉ gió để quan sát hướng gió.", "Khu vườn học tập nằm cạnh tòa T, có bụi cây, hàng rào và cột chỉ gió để quan sát hướng gió."]}, "bus": {"t": ["Bến Xe Buýt"], "d": ["Bến xe buýt nằm trên vỉa hè phía trước trường, ngay cạnh đường Hoàng Minh Giám."]}, "field": {"t": ["Sân Bóng Đá & Đường Chạy", "Sân Bóng Đá"], "d": ["Sân cỏ kết hợp đường chạy điền kinh bao quanh.", "Sân cỏ có hai khung thành, nằm giữa sân pickleball và trục đa năng.", "Sân cỏ có hai khung thành, kéo dài lên gần nhà thể chất, nằm cạnh trục đa năng; sân pickleball nằm bên cạnh góc trên trái."]}, "A": {"t": ["Dãy Nhà A", "Tòa A"], "d": ["Khu lớp học khối chuyên Tự nhiên và các phòng thí nghiệm Lý - Hóa - Sinh.", "Khu lớp học khối chuyên Tự nhiên và các phòng thí nghiệm Lý - Hóa - Sinh, nằm ở dãy bên phải trục đa năng, phía gần chỗ để xe và cổng chính. Tòa nhà 5 tầng (tầng hầm, tầng 1-4).", "Khu lớp học khối chuyên Tự nhiên và các phòng thí nghiệm Lý - Hóa - Sinh, nằm ở dãy bên phải trục đa năng, phía gần chỗ để xe và cổng chính. Tòa nhà 5 tầng (tầng hầm, tầng 1-4), có đường hầm đi xuyên qua, nằm cạnh cầu thang lớn của trục đa năng.", "Khu lớp học khối chuyên Tự nhiên và các phòng thí nghiệm Lý - Hóa - Sinh, nằm ở dãy bên phải trục đa năng, phía gần chỗ để xe và cổng chính. Tòa nhà 5 tầng (tầng hầm, tầng 1-4), có đường hầm đi xuyên qua, nằm cạnh cầu thang lớn của trục đa năng; mặt nam có sảnh dài thông với đường hầm.", "Khu lớp học khối chuyên Tự nhiên và các phòng thí nghiệm Lý - Hóa - Sinh, nằm ở dãy bên phải trục đa năng, phía gần chỗ để xe và cổng chính. Tòa nhà 5 tầng (tầng hầm, tầng 1-4), có đường hầm đi xuyên qua. Phía nam là sảnh dài, phần kéo dài của cầu thang lớn trục đa năng tới hết tòa A, đồng thời là nóc của đường hầm.", "Khu lớp học khối chuyên Tự nhiên và các phòng thí nghiệm Lý - Hóa - Sinh, nằm ở dãy bên phải trục đa năng, phía gần chỗ để xe và cổng chính. Tòa nhà 5 tầng (tầng hầm, tầng 1-4), có đường hầm đi xuyên qua. Phía nam là sảnh dài, phần kéo dài của cầu thang lớn trục đa năng tới hết tòa A, đồng thời là nóc của đường hầm. Bên phải hầm là vườn bụi cây dạng bậc thang, song song với cầu thang lớn; cuối vườn có cầu thang nối lên sảnh dài."]}, "C": {"t": ["Dãy Nhà C", "Tòa C"], "d": ["Khu lớp học khối chuyên Xã hội (Văn, Sử, Địa) và Ngoại ngữ.", "Khu lớp học khối chuyên Xã hội (Văn, Sử, Địa) và Ngoại ngữ, nằm phía trên sân bóng rổ. Tòa nhà 5 tầng (tầng hầm, tầng 1-4).", "Khu lớp học khối chuyên Xã hội (Văn, Sử, Địa) và Ngoại ngữ, nằm phía trên sân bóng rổ. Tòa nhà 5 tầng (tầng hầm, tầng 1-4), có đường hầm đi xuyên qua."]}, "hall": {"t": ["Hội Trường Lớn (700 chỗ)"], "d": ["Khối nhà phía trước sân trung tâm với mái vòm tròn, nối với trục nhà chính bằng cầu hành lang tầng 2.", "Khối nhà mái vòm tròn ở góc dưới bên trái khuôn viên, nối với trục đa năng bằng cầu hành lang tầng 2.", "Khối nhà mái vòm tròn ở góc dưới bên trái khuôn viên, nối với trục đa năng bằng cầu hành lang tầng 2, đối diện tòa A ở phía bên kia trục.", "Khối nhà mái vòm tròn ở góc dưới bên trái khuôn viên, nối với trục đa năng bằng cầu hành lang tầng 2, đối diện tòa A ở phía bên kia trục. Mặt sau hướng ra sân trường có bục sân khấu lớn.", "Khối nhà mái vòm tròn ở góc dưới bên trái khuôn viên, nối với trục đa năng bằng một cây cầu thép có lan can, đối diện tòa A ở phía bên kia trục. Mặt sau hướng ra sân trường có bục sân khấu lớn."]}, "gym": {"t": ["Nhà Thi Đấu Đa Năng", "Nhà Thể Chất"], "d": ["Nhà thi đấu trong nhà với mái uốn lượn và tháp biểu tượng cao vút.", "Nhà thể chất nằm phía trên sân pickleball và sân bóng đá, có mái uốn lượn và tháp biểu tượng cao vút.", "Nhà thể chất nằm song song với tòa K ở phía bắc khuôn viên, phía trên sân pickleball và sân bóng đá, có mái uốn lượn và tháp biểu tượng cao vút."]}, "parking": {"t": ["Chỗ Để Xe"], "d": ["Bãi để xe nằm giữa tòa B và tòa A.", "Bãi để xe máy và xe đạp nằm giữa tòa B và tòa A."]}, "track": {"t": ["Đường Chạy Điền Kinh"], "d": ["Đường chạy thẳng màu đỏ chạy dọc theo phía bên trái khuôn viên, ngay cạnh hàng cây và bụi cây."]}, "yard": {"t": ["Sân Trường"], "d": ["Khu sân trung tâm nằm giữa Hội Trường Lớn và sân bóng, có cột cờ với lá cờ đỏ sao vàng.", "Khoảng sân trung tâm phía trên hội trường, có cột cờ với lá cờ đỏ sao vàng.", "Sân trường rộng, kéo dài tới sát hội trường, có cột cờ với lá cờ đỏ sao vàng và nhìn thẳng vào bục sân khấu ở mặt sau hội trường.", "Sân trường rộng phía trên hội trường, có cột cờ với lá cờ đỏ sao vàng và nhìn thẳng vào bục sân khấu ở mặt sau hội trường."]}, "canteen": {"t": ["Căng Tin"], "d": ["Căng tin một tầng nhỏ nằm giữa nhà thi đấu và các dãy nhà lớp học, phục vụ ăn uống cho học sinh."]}, "study": {"t": ["Green Study Corner"], "d": ["Góc học tập ngoài trời ở giữa sảnh dài của tòa A, có tủ sách và bộ bàn ghế dưới dù xanh để đọc sách, học nhóm.", "Góc học tập ngoài trời ở giữa sảnh dài của tòa A, có tủ sách, ba bộ bàn ghế và hai chiếc dù xanh đặt giữa các bàn để đọc sách, học nhóm."]}},OLDSHORT={field:'Sân Bóng Đá',corridor:'Trục Hành Lang Chính',hall:'Hội Trường Lớn',gym:'Nhà Thi Đấu',gate:'Cổng Chính'};   /* giá trị mặc định của bản cũ: nếu dữ liệu lưu trong trình duyệt vẫn là giá trị này thì dùng nội dung mới */
+for(const k in SHORT)L[k].lbl=SHORT[k];
+try{const s=JSON.parse(localStorage.getItem('school-info')||'null');if(s)for(const k in s)if(L[k]&&s[k]){const o=OLDINFO[k]||{t:[],d:[]};
+  if(typeof s[k].t==='string'&&s[k].t&&!o.t.includes(s[k].t))L[k].t=s[k].t;
+  if(typeof s[k].d==='string'&&!o.d.includes(s[k].d))L[k].d=s[k].d;
+  if(s[k].lbl&&s[k].lbl!==OLDSHORT[k]&&!o.t.includes(s[k].lbl))L[k].lbl=s[k].lbl}}catch(e){}
+const LB=k=>L[k].lbl||L[k].t;
+const save=()=>{try{const o={},inf={};try{Object.assign(o,JSON.parse(localStorage.getItem('school-ch')||'{}'));Object.assign(inf,JSON.parse(localStorage.getItem('school-info')||'{}'))}catch(e){}   /* giữ lại dữ liệu của các khu vực không còn trên bản đồ */
+  for(const k in L){o[k]=L[k].ch;inf[k]={t:L[k].t,d:L[k].d,lbl:L[k].lbl||null}}localStorage.setItem('school-ch',JSON.stringify(o));localStorage.setItem('school-info',JSON.stringify(inf))}catch(e){}};
+function applySeed(sd){
+  for(const k in (sd.ch||{}))if(L[k]&&Array.isArray(sd.ch[k]))L[k].ch=sd.ch[k].filter(c=>c&&Array.isArray(c.ls)).map(c=>({id:c.id,t:String(c.t||'Chương'),ls:c.ls.map(l=>({id:l.id,t:String(l.t||'Bài'),q:Array.isArray(l.q)?l.q.filter(x=>x&&x.q):[]}))}));
+  for(const k in (sd.info||{}))if(L[k]&&sd.info[k]){const v=sd.info[k];if(typeof v.t==='string'&&v.t)L[k].t=v.t;if(typeof v.d==='string')L[k].d=v.d;if(v.lbl)L[k].lbl=v.lbl}
+  ensureIds();
+}
+if(SEED&&SEED.ch){   /* tệp HTML được xuất ra từ bản đã chỉnh sửa: dùng dữ liệu nhúng sẵn (chỉ một lần cho mỗi bản xuất; sau đó mọi chỉnh sửa tiếp theo trong trình duyệt được giữ lại) */
+  let seen=null;try{seen=localStorage.getItem('school-seed')}catch(e){}
+  if(seen!==SEED.stamp){applySeed(SEED);try{localStorage.setItem('school-seed',String(SEED.stamp))}catch(e){}save()}
+}
+
+/* ===== SCENE ===== */
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdbeafe);scene.fog=new THREE.Fog(0xdbeafe,190,440);
+let W=document.documentElement.clientWidth||innerWidth||800,H=document.documentElement.clientHeight||innerHeight||600;
+const camera=new THREE.PerspectiveCamera(40,W/H,.1,1000);camera.position.set(38,100,150);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(W,H,false);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,10);controls.maxPolarAngle=Math.PI/2-.04;
+const lineMat=new LineMaterial({color:0xf59e0b,linewidth:3,resolution:new THREE.Vector2(W,H)});
+scene.add(new THREE.HemisphereLight(0xffffff,0xe2e8f0,.9));
+const sun=new THREE.DirectionalLight(0xfffbeb,1.3);sun.position.set(50,75,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-105,right:105,top:105,bottom:-105});sun.shadow.bias=-.0005;scene.add(sun);
+
+const M=(c,r=.6,x={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...x});
+const plaza=M(0xebe6dd,.85),tile=M(0xd5cec2,.9),lawn=M(0x65a30d,.9),grass=M(0x4d9e39,.8),track=M(0xc2593f,.8),road=M(0x475569,.9),
+white=M(0xffffff,.35),glass=M(0x60a5fa,.2),gray=M(0xcbd5e1,.5),terra=M(0xc8643b,.5),sky=M(0x93c5fd,.2,{transparent:true,opacity:.85});
+
+const clickable=[],labels=[];let curId=null;
+let grp=null;const off=new THREE.Vector3(),cplx=new THREE.Group();scene.add(cplx);
+function reg(m){m.castShadow=true;m.receiveShadow=true;(grp||scene).add(m);if(curId){m.userData.id=curId;clickable.push(m)}return m}
+function box(w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y+h/2,z);return reg(m)}
+function put(m,x,y,z){m.position.set(x,y,z);return reg(m)}
+function label(t,x,y,z,sub){const e=document.createElement('div');e.className='label-tag'+(sub?' sub':'');e.textContent=t;document.getElementById('labels').appendChild(e);labels.push({e,p:new THREE.Vector3(x,y,z).add(off)})}
+
+/* ===== MẶT BẰNG THEO BẢN ĐỒ (1 px bản đồ = 0,04 đơn vị; phía dưới bản đồ = phía đường Hoàng Minh Giám) ===== */
+const MS=.04,PX=px=>(px-1025)*MS,PZ=py=>(py-875)*MS;
+const R=(x1,y1,x2,y2,dx=0)=>({x:PX((x1+x2)/2)+dx,z:PZ((y1+y2)/2),w:(x2-x1)*MS,d:(y2-y1)*MS});
+const RZ=(x1,x2,z1,z2,dx=0)=>({x:PX((x1+x2)/2)+dx,z:(z1+z2)/2,w:(x2-x1)*MS,d:z2-z1});   /* x theo px bản đồ, z theo tọa độ thế giới */
+const RX=(x1,x2,z1,z2)=>({x:(x1+x2)/2,z:(z1+z2)/2,w:x2-x1,d:z2-z1});   /* cả x và z theo tọa độ thế giới */
+const Rn=(x1,y1,x2,y2,dz,dx=0)=>{const r=R(x1,y1,x2,y2,dx);r.z+=dz;return r};
+/* Bố cục đã chỉnh: tòa K, T lùi lên phía bắc (NK); sân bóng rổ rộng hơn (CT); chỗ để xe rộng hơn (PK); cổng chính + vườn hoa lùi xuống phía nam (SB) */
+const PT=-41.3,SB=41.5+9.56+8,NK=10.5,CT=14,PK=15,DXL=-6,DXR=6,PXW=42.1;   /* khuôn viên rộng hơn: K,T lùi xa hơn (NK), khoảng B–C (CT) và A–B (PK) lớn hơn, nhóm bên trái dịch trái (DXL), tòa T + vườn địa lý dịch phải (DXR) */   /* SB: mép phía nam; +9,56 để khoảng cách cổng chính–trục nhà tăng gấp 3 */
+const zC1=PZ(585),zC2=PZ(760),zB1=zC2+CT,zB2=zB1+(PZ(1118)-PZ(915)),zA1=zB2+PK,zA2=zA1+(PZ(1480)-PZ(1295));
+const LV=3.0,SLD=2.2,DKD=5.2,FH=4.0,TXN=8;   /* FH: chiều cao mỗi tầng của các tòa (trước là 2,4); TXN: trục đa năng kéo dài về phía bắc vượt qua tòa C */   /* DKD: chiều sâu sảnh dài của tòa A (gấp đôi bản cũ 2,6) */   /* LV: độ cao mặt chiếu tới / mặt sảnh (= nóc đường hầm); SLD: chiều sâu chiếu tới */
+let rs=11;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
+const woodM=M(0x9a6b3c,.8),pathM=M(0xe2d6bd,.9),bushM=M(0x2f7d32,.85),bushM2=M(0x3f9a3a,.85),vaneM=M(0xdc2626,.5);
+const glassB=M(0x2f5f98,.25);   /* kính tầng hầm (tối hơn) */
+const leaf1=M(0x3f8f29,.85),leaf2=M(0x52a832,.8),trunkM=M(0x78350f,.9);
+
+function rrShape(w,d,r){const s=new THREE.Shape(),x=-w/2,y=-d/2;r=Math.min(r,w/2-.01,d/2-.01);
+  s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-Math.PI/2,0,false);s.lineTo(x+w,y+d-r);s.absarc(x+w-r,y+d-r,r,0,Math.PI/2,false);
+  s.lineTo(x+r,y+d);s.absarc(x+r,y+d-r,r,Math.PI/2,Math.PI,false);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,Math.PI,Math.PI*1.5,false);return s}
+function rrBox(w,d,r,h,x,y,z,mat){const g=new THREE.ExtrudeGeometry(rrShape(w,d,r),{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);return reg(m)}
+function netTex(){
+  const c=document.createElement('canvas');c.width=32;c.height=32;const g=c.getContext('2d');
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;g.strokeRect(1,1,30,30);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+function ballTex(kind){
+  const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');
+  if(kind==='foot'){g.fillStyle='#fff';g.fillRect(0,0,256,128);g.fillStyle='#111';
+    [[20,64],[84,36],[84,92],[148,64],[212,36],[212,92],[128,14],[128,114],[44,20],[44,108],[190,64]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],11,0,7);g.fill()})}
+  else{g.fillStyle='#e8742a';g.fillRect(0,0,256,128);g.strokeStyle='#1a1a1a';g.lineWidth=4;
+    g.beginPath();g.moveTo(0,64);g.lineTo(256,64);g.moveTo(64,0);g.lineTo(64,128);g.moveTo(192,0);g.lineTo(192,128);g.stroke()}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function tileTex(rx,ry){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  g.fillStyle='#ddd5c6';g.fillRect(0,0,64,64);g.fillStyle='#cdc3b2';g.fillRect(0,0,32,32);g.fillRect(32,32,32,32);
+  g.strokeStyle='#9a9182';g.lineWidth=2;g.strokeRect(0,0,64,64);g.beginPath();g.moveTo(32,0);g.lineTo(32,64);g.moveTo(0,32);g.lineTo(64,32);g.stroke();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t;
+}
+function walk(w,d,x,z){
+  box(w,.2,d,x,0,z,M(0x9a9182,.9));
+  const p=put(new THREE.Mesh(new THREE.PlaneGeometry(w-.1,d-.1),new THREE.MeshStandardMaterial({map:tileTex((w-.1)/2.4,(d-.1)/2.4),roughness:.85})),x,.205,z);
+  p.rotation.x=-Math.PI/2;p.castShadow=false;
+}
+function signTex(t,w,h,fs){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  g.fillStyle='#1f5fae';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(5,5,w-10,h-10);
+  g.fillStyle='#fff';g.font='bold '+fs+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+2);
+  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx;
+}
+function sign(t,w,h,fs,sw,sh){return new THREE.Mesh(new THREE.PlaneGeometry(sw,sh),new THREE.MeshBasicMaterial({map:signTex(t,w,h,fs)}))}
+function tree(x,z,s=1){
+  put(new THREE.Mesh(new THREE.CylinderGeometry(.15*s,.24*s,1.6*s,8),trunkM),x,.8*s,z);
+  [[0,2.4,0,1.1],[-.5,2,.4,.8],[.5,2.1,-.3,.85]].forEach((o,i)=>put(new THREE.Mesh(new THREE.DodecahedronGeometry(o[3]*s,1),i%2?leaf2:leaf1),x+o[0]*s,o[1]*s,z+o[2]*s));
+}
+function bush(x,z,s){
+  put(new THREE.Mesh(new THREE.DodecahedronGeometry(.65*s,1),bushM),x,.45*s+.08,z);
+  put(new THREE.Mesh(new THREE.DodecahedronGeometry(.45*s,1),bushM2),x+.5*s,.35*s+.08,z+.2*s);
+}
+
+/* nền, sân trường lát gạch, vỉa hè, đường */
+curId=null;
+box(170,.5,170,0,-.5,10,lawn);
+{const pz=(PT+SB)/2,pd=SB-PT;box(2*PXW,.55,pd,0,-.5,pz,plaza);
+ for(let x=-40;x<=40;x+=4)box(.12,.56,pd,x,-.5,pz,tile);
+ for(let z=-40;z<=SB-1;z+=4)box(2*PXW,.56,.12,0,-.5,z,tile);}
+walk(2*PXW+10.4,2.6,0,SB+1.3);
+box(130,.53,6.6,0,-.5,SB+5.9,road);
+for(let x=-60;x<=60;x+=8)box(4,.55,.25,x,-.5,SB+5.9,white);
+
+/* ===== Đường chạy điền kinh (dải đỏ bên trái) ===== */
+curId='track';
+{const r=R(275,180,370,1145,DXL);
+ box(r.w,.6,r.d,r.x,-.5,r.z,track);
+ [-.95,0,.95].forEach(o=>box(.08,.03,r.d-1.2,r.x+o,.1,r.z,white));
+ [-1,1].forEach(sg=>{box(r.w-.1,.03,.14,r.x,.1,r.z+sg*(r.d/2-.8),white);box(.12,.64,r.d,r.x+sg*r.w/2,-.5,r.z,white)});
+ label(LB('track'),r.x,2.4,r.z);}
+
+/* ===== Sân bóng đá ===== */
+curId='field';
+{const r=RX(PX(615)+DXL,PX(933)+DXL,-24.4,PZ(855)),cx=r.x,cz=r.z,lx=r.w/2-.8,zN=cz-(r.d/2-.9),zS=cz+(r.d/2-.9),pw=Math.min(9.1,lx*2*.62),
+  fr=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,side:THREE.DoubleSide}),
+  netM=new THREE.MeshBasicMaterial({map:netTex(),transparent:true,side:THREE.DoubleSide,depthWrite:false}),
+  quad=(a,b,c,d)=>{const g=new THREE.BufferGeometry(),u=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/.14,v=Math.hypot(c[0]-b[0],c[1]-b[1],c[2]-b[2])/.14;
+   g.setAttribute('position',new THREE.Float32BufferAttribute([a,b,c,a,c,d].flat(),3));
+   g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,u,0,u,v,0,0,u,v,0,v],2));
+   reg(new THREE.Mesh(g,netM)).castShadow=false},
+  ln1=(w,d,x,z)=>box(w,.03,d,x,.12,z,white),flat=(m,x,z)=>{put(m,x,.16,z).rotation.x=-Math.PI/2};
+ box(r.w,.62,r.d,cx,-.5,cz,grass);
+ [cz,zN,zS].forEach(z=>box(lx*2,.64,.15,cx,-.5,z,white));
+ [cx-lx,cx+lx].forEach(x=>box(.15,.64,zS-zN,x,-.5,cz,white));
+ flat(new THREE.Mesh(new THREE.RingGeometry(2.1,2.22,48),fr),cx,cz);
+ flat(new THREE.Mesh(new THREE.CircleGeometry(.14,16),fr),cx,cz);
+ [[zN,1],[zS,-1]].forEach(([z0,d])=>{
+  ln1(.12,3.8,cx-pw/2,z0+d*1.9);ln1(.12,3.8,cx+pw/2,z0+d*1.9);ln1(pw+.12,.12,cx,z0+d*3.8);
+  ln1(.12,1.4,cx-1.7,z0+d*.7);ln1(.12,1.4,cx+1.7,z0+d*.7);ln1(3.52,.12,cx,z0+d*1.4);
+  flat(new THREE.Mesh(new THREE.CircleGeometry(.12,12),fr),cx,z0+d*2.6);
+  const bz=z0-d*.8,H=1.6,gw=1.5;
+  [-gw,gw].forEach(dx=>{
+   put(new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,H,8),white),cx+dx,.12+H/2,z0);
+   put(new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.9,6),white),cx+dx,.57,bz);
+   quad([cx+dx,.12,z0],[cx+dx,.12,bz],[cx+dx,1.04,bz],[cx+dx,1.72,z0]);
+  });
+  box(gw*2+.06,.1,.1,cx,.12+H-.1,z0,white);box(gw*2,.04,.04,cx,1.02,bz,white);
+  quad([cx-gw,.12,bz],[cx+gw,.12,bz],[cx+gw,1.04,bz],[cx-gw,1.04,bz]);quad([cx-gw,1.72,z0],[cx+gw,1.72,z0],[cx+gw,1.04,bz],[cx-gw,1.04,bz]);
+ });
+ [[cx-lx,zN,-Math.PI/2],[cx+lx,zN,-Math.PI],[cx-lx,zS,0],[cx+lx,zS,Math.PI/2]].forEach(a=>flat(new THREE.Mesh(new THREE.RingGeometry(.4,.52,12,1,a[2],Math.PI/2),fr),a[0],a[1]));
+ put(new THREE.Mesh(new THREE.SphereGeometry(.24,24,16),new THREE.MeshStandardMaterial({map:ballTex('foot'),roughness:.6})),cx+1.2,.36,cz+.8);
+ label(LB('field'),cx,2.2,cz);}
+
+/* ===== Sân pickleball ===== */
+curId='pickle';
+{const r=RX(PX(458)+DXL,PX(598)+DXL,-24.4,-24.4+(PZ(675)-PZ(417))),cx=r.x,cz=r.z,pw=r.w-.8,pd=r.d-.8,ln=M(0xffffff,.6),
+  nm=new THREE.MeshBasicMaterial({map:(()=>{const t=netTex();t.repeat.set(10,2);return t})(),transparent:true,side:THREE.DoubleSide,depthWrite:false});
+ box(r.w,.6,r.d,cx,-.5,cz,M(0x2f7f6f,.9));box(pw,.04,pd,cx,.1,cz,M(0x3d8bc9,.9));
+ box(pw,.04,.1,cx,.14,cz-pd/2,ln);box(pw,.04,.1,cx,.14,cz+pd/2,ln);box(.1,.04,pd,cx-pw/2,.14,cz,ln);box(.1,.04,pd,cx+pw/2,.14,cz,ln);
+ const kz=pd/2*.31;
+ [-1,1].forEach(sg=>{box(pw,.04,.08,cx,.14,cz+sg*kz,ln);box(.08,.04,pd/2-kz,cx,.14,cz+sg*(kz+(pd/2-kz)/2),ln)});
+ put(new THREE.Mesh(new THREE.PlaneGeometry(pw+.3,.9),nm),cx,.56,cz).castShadow=false;
+ box(pw+.3,.05,.07,cx,.98,cz,white);[-1,1].forEach(sg=>box(.1,1.05,.1,cx+sg*(pw/2+.15),.1,cz,M(0x475569,.5)));
+ put(new THREE.Mesh(new THREE.SphereGeometry(.1,12,8),M(0xfacc15,.5)),cx+.8,.2,cz+kz+1);
+ label(LB('pickle'),cx,2.6,cz);}
+
+/* ===== Nhà thể chất ===== */
+curId='gym';
+{const kk=Rn(997,165,1250,373,-NK),r=RX(PX(463)-3+DXL,PX(935)-3+DXL,kk.z-kk.d/2,kk.z+kk.d/2),GH=9.6;   /* lùi lên phía bắc, thẳng hàng với tòa K; dịch trái 3 để chừa chỗ cho tháp */
+ box(r.w,GH,r.d,r.x,0,r.z,white);box(r.w+.1,GH-.4,.4,r.x,0,r.z+r.d/2,terra);
+ for(let xx=r.x-r.w/2+1.4;xx<=r.x+r.w/2-1.4;xx+=3.2)box(2.2,3.2,r.d+.2,xx,4.8,r.z,glass);
+ const wg=new THREE.BoxGeometry(r.w+1.2,.45,r.d+1.2,24,1,1),pa=wg.attributes.position;
+ for(let i=0;i<pa.count;i++)pa.setY(i,pa.getY(i)+Math.sin(pa.getX(i)*.35)*.85);
+ wg.computeVertexNormals();put(new THREE.Mesh(wg,gray),r.x,GH+.6,r.z);
+ box(1.8,19,2.4,r.x+r.w/2+.9,0,r.z+r.d/2-.5,white);box(1.8,19,.5,r.x+r.w/2+.9,0,r.z+r.d/2+.95,terra);
+ label(LB('gym'),r.x,GH+3.3,r.z);}
+
+/* ===== Trục đa năng ===== */
+curId='corridor';
+{const r=RZ(989,1251,zC1-TXN,zA2+.4),H=5*FH;   /* 5 tầng: tầng hầm + tầng 1-4; kéo dài về phía bắc thêm TXN vượt qua tòa C */
+ box(r.w,H,r.d,r.x,0,r.z,white);box(r.w+1.2,.4,r.d+1,r.x,H,r.z,gray);
+ for(let o=-r.d/2+6;o<r.d/2-3;o+=8)box(r.w*.5,.25,5.5,r.x,H+.4,r.z+o,sky);
+ [-r.d/2+6,r.d/2-6].forEach(o=>put(new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.3,32),sky),r.x,H+.45,r.z+o));
+ for(let i=1;i<5;i++)box(r.w+.5,.25,r.d+.6,r.x,i*FH-.1,r.z,gray);   /* dày hơn trụ trắng (r.w+.3) để mặt hông không trùng mặt phẳng */
+ for(let k=0;k<5;k++)for(let zz=r.z-r.d/2+2;zz<=r.z+r.d/2-1.5;zz+=3){
+   if(k===0)box(r.w+.12,.7,2.2,r.x,FH-1.3,zz,glassB);
+   else box(r.w+.12,FH*.56,2.2,r.x,k*FH+FH*.2,zz,glass);
+ }
+ for(let zz=r.z-r.d/2+1;zz<=r.z+r.d/2;zz+=6)box(r.w+.3,H,.5,r.x,0,zz,white);
+ label(LB('corridor'),r.x,H+1.8,r.z);
+ /* Cầu thang lớn (rộng bằng cả trục) dẫn lên sảnh có cửa kính lớn, ở mặt hướng ra cổng trường; chiếu tới kéo dài sang phía đông thành sảnh dài của tòa A (xem bên dưới) */
+ {const w=r.w,x=r.x,zf=r.z+r.d/2,rise=.2,n=Math.round((LV-.2)/rise),tread=.5,ld=SLD,run=ld+n*tread,stone=M(0xcfc8b8,.9),frame=M(0x16324f,.4),g0=LV+.1,EH=2*FH-.3;
+  box(w,LV,ld,x,0,zf+ld/2,stone);                                                    /* chiếu tới (cùng độ cao với sảnh dài) */
+  for(let k=1;k<=n;k++)box(w,k*rise,tread,x,0,zf+ld+(n-k)*tread+tread/2,stone);      /* các bậc thang */
+  box(.4,LV+.3,run,x-(w/2+.2),0,zf+run/2,gray);                                       /* tường chắn phía tây */
+  box(.4,LV+.3,zf+run-(zA2+DKD),x+(w/2+.2),0,(zA2+DKD+zf+run)/2,gray);                            /* tường chắn phía đông (chừa chỗ cho sảnh dài) */
+  const gw=w-1.2,gx0=x-gw/2;
+  box(gw,EH,.12,x,g0,zf+.06,glass);                                                 /* vách kính lớn cao 2 tầng */
+  for(let i=0;i<=8;i++)box(.1,EH,.16,gx0+i*gw/8,g0,zf+.08,white);
+  [g0,g0+FH,g0+EH-.1].forEach(y=>box(gw+.1,.1,.18,x,y,zf+.09,white));
+  box(2.6,2.5,.2,x,g0,zf+.1,frame);box(2.3,2.3,.24,x,g0+.1,zf+.1,glass);box(.06,2.3,.28,x,g0+.1,zf+.1,white);   /* cửa ra vào giữa */
+  box(w+.6,.25,2.6,x,LV+EH+.3,zf+1.3,gray);box(w+.6,.3,.12,x,LV+EH+.25,zf+2.6,terra);    /* mái đón */
+  [-1,1].forEach(sg=>box(.4,EH+.3,.4,x+sg*(w/2-.3),LV,zf+2.2,white));}}
+
+/* ===== Các tòa nhà lớp học (cùng kiểu dãy nhà cũ) ===== */
+function classBlock(id,r,tower,fl=3,tun){
+  curId=id;const {x,z,w,d}=r,H=fl*FH,x1=x-w/2,x2=x+w/2;
+  if(tun){   /* thân nhà chừa một đường hầm xuyên suốt theo hướng bắc-nam */
+    box(tun.x1-x1,H,d,(x1+tun.x1)/2,0,z,white);box(x2-tun.x2,H,d,(tun.x2+x2)/2,0,z,white);
+    box(tun.x2-tun.x1,H-tun.h,d,(tun.x1+tun.x2)/2,tun.h,z,white);
+  }else box(w,H,d,x,0,z,white);
+  box(w+.6,.35,d+.6,x,H,z,gray);box(w*.55,.2,d*.55,x,H+.35,z,sky);
+  if(tower){box(1.4,H+.2,2.5,x+w/2+.7,0,z-1.25,terra);box(1.4,H,2.5,x+w/2+.7,0,z+1.25,white)}
+  else box(2.4,H+.2,.8,x-w*.25,0,z-d/2-.4,terra);   /* khối cầu thang ở mặt bắc (mặt sau) */
+  for(let i=1;i<fl;i++){const y=i*FH-.1;
+    if(tun&&y<tun.h){box(tun.x1-x1+.1,.2,d+.2,(x1-.1+tun.x1)/2,y,z,gray);box(x2+.1-tun.x2,.2,d+.2,(tun.x2+x2+.1)/2,y,z,gray)}
+    else box(w+.2,.2,d+.2,x,y,z,gray);
+  }
+  for(let k=0;k<fl;k++)for(let xx=x-w/2+1.4;xx<=x+w/2-1.2;xx+=2.2){
+    if(tun&&k<1&&xx+.75>tun.x1-.1&&xx-.75<tun.x2+.1)continue;   /* không đặt cửa sổ chắn lối hầm */
+    if(fl>3&&k===0)box(1.5,.7,d+.12,xx,FH-1.3,z,glassB);   /* tầng hầm: cửa sổ dải thấp */
+    else box(1.5,FH*.56,d+.12,xx,k*FH+FH*.2,z,glass);
+  }
+  if(tun){
+    const tw=tun.x2-tun.x1,tx=(tun.x1+tun.x2)/2,lin=M(0x9ca3af,.7),lin2=M(0x6b7280,.8),lamp=M(0xfff3b0,.3,{emissive:0xfff3b0,emissiveIntensity:.9});
+    box(tw,.06,d+.1,tx,0,z,M(0xcfc8b8,.9));                                     /* nền hầm */
+    box(.06,tun.h,d-.04,tun.x1+.03,.06,z,lin);box(.06,tun.h,d-.04,tun.x2-.03,.06,z,lin);   /* ốp tường */
+    box(tw,.06,d-.04,tx,tun.h-.06,z,lin2);                                       /* ốp trần */
+    [-.33,0,.33].forEach(f=>box(.5,.04,.14,tx,tun.h-.1,z+f*d,lamp));             /* đèn trần */
+    (id==='A'?[-1]:[-1,1]).forEach(sg=>{const ze=z+sg*(d/2+.14);                                  /* khung cửa hầm hai đầu */
+      box(.35,tun.h+.35,.28,tun.x1-.175,0,ze,terra);box(.35,tun.h+.35,.28,tun.x2+.175,0,ze,terra);box(tw+.7,.35,.28,tx,tun.h,ze,terra)});
+  }
+  label(L[id].t,x,H+1.8,z);
+}
+const TUN={x1:9.6,x2:13.2,h:3};   /* đường hầm rộng 3,6 – cao 3, nằm ngay cạnh cầu thang lớn của trục đa năng */
+classBlock('C',R(1251,585,1725,760),true,5,TUN);
+classBlock('B',RZ(1251,1733,zB1,zB2),true,5,TUN);
+classBlock('A',RZ(1251,1727,zA1,zA2),true,5,TUN);
+classBlock('K',Rn(997,165,1250,373,-NK),false,4);
+
+/* ===== Sảnh dài: chiếu tới của cầu thang lớn kéo dài sang phía đông tới hết tòa A; mặt sảnh cao bằng nóc đường hầm (đường hầm đi xuyên qua tòa A rồi chui qua bên dưới sảnh) ===== */
+curId='A';
+{const ar=RZ(1251,1727,zA1,zA2),x0=PX(1251),x1=ar.x+ar.w/2,zN=zA2,zS=zA2+DKD,dp=zS-zN,cz=(zN+zS)/2,cx=(x0+x1)/2,
+  tw=TUN.x2-TUN.x1,tx=(TUN.x1+TUN.x2)/2,stone=M(0xcfc8b8,.9),joint=M(0xb9b2a2,.9),dk=M(0x334155,.5),
+  lamp=M(0xfff3b0,.3,{emissive:0xfff3b0,emissiveIntensity:.9}),
+  gl=new THREE.MeshStandardMaterial({color:0xbfdbfe,roughness:.1,transparent:true,opacity:.35,depthWrite:false});
+ box(TUN.x1-x0,LV,dp,(x0+TUN.x1)/2,0,cz,stone);            /* khối nền bên trái đường hầm */
+ box(x1-TUN.x2,LV,dp,(TUN.x2+x1)/2,0,cz,stone);            /* khối nền bên phải đường hầm */
+ box(tw,.3,dp,tx,LV-.3,cz,stone);                           /* nóc đường hầm = mặt sảnh */
+ box(tw,.05,dp,tx,LV-.35,cz,M(0x6b7280,.8));               /* ốp trần */
+ [.12,.37,.63,.88].forEach(f=>box(.5,.04,.14,tx,LV-.4,zN+f*dp,lamp));
+ {const ze=zS+.14;box(.35,LV-.3,.28,TUN.x1-.175,0,ze,terra);box(.35,LV-.3,.28,TUN.x2+.175,0,ze,terra);box(tw+.7,.3,.28,tx,LV-.3,ze,terra)}   /* khung cửa hầm phía nam */
+ for(let xx=x0+2.4;xx<x1-.5;xx+=2.4)box(.04,.02,dp,xx,LV,cz,joint);box(x1-x0,.02,.04,cx,LV,cz,joint);   /* ron lát mặt sảnh */
+ const ry=LV,zr=zS-.05,sx0=x1-2.48,len=sx0-x0;              /* lan can kính phía nam (chừa lối cho cầu thang phụ ở góc đông) và phía đông */
+ box(len,.9,.04,(x0+sx0)/2,ry,zr,gl);box(len,.06,.1,(x0+sx0)/2,ry+.9,zr,dk);
+ box(.04,.9,dp,x1-.05,ry,cz,gl);box(.1,.06,dp,x1-.05,ry+.9,cz,dk);
+ for(let xx=x0+.1;xx<sx0-.3;xx+=2)box(.08,1,.08,xx,ry,zr,dk);box(.08,1,.08,sx0-.04,ry,zr,dk);
+ for(let zz=zN+.1;zz<=zS;zz+=1.3)box(.08,1,.08,x1-.05,ry,Math.min(zz,zr),dk);
+
+ /* Vườn bụi cây dạng bậc thang: song song với cầu thang lớn, bên phải hầm tòa A; cuối vườn có cầu thang phụ nối lên sảnh dài */
+ {const n=14,rise=.2,tread=.5,gx0=TUN.x2+.6,gx1=sx0-.4,gw=gx1-gx0,gcx=(gx0+gx1)/2,
+   grass=M(0x5aa02c,.9),greens=[0x2f7d32,0x3f9a3a,0x4aa84a,0x2a6f2e,0x5cb85c],blooms=[0xf472b6,0xfacc15,0xfb923c,0xffffff],
+   puffs=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,1),new THREE.MeshStandardMaterial({roughness:.85}),n*6),dm=new THREE.Object3D(),col=new THREE.Color();
+  let ci=0;
+  for(let k=1;k<=n;k++){
+    const zz=zS+(n-k)*tread+tread/2,top=k*rise,m=Math.floor(gw/2),sp=gw/m;
+    box(gw,top,tread,gcx,0,zz,stone);box(gw-.2,.1,tread-.06,gcx,top,zz,grass);        /* bậc vườn */
+    for(let b=0;b<m;b++){
+      const r=.38+rnd()*.22,bx=gx0+sp*(b+(k%2?.35:.7))+(rnd()-.5)*.3;
+      dm.position.set(bx,top+.1+r*.65,zz);dm.scale.set(r,r*.85,r);dm.rotation.y=rnd()*6;dm.updateMatrix();
+      puffs.setMatrixAt(ci,dm.matrix);puffs.setColorAt(ci,col.set(rnd()<.14?blooms[Math.floor(rnd()*blooms.length)]:greens[Math.floor(rnd()*greens.length)]));ci++;
+    }
+  }
+  puffs.count=ci;puffs.instanceMatrix.needsUpdate=true;puffs.instanceColor.needsUpdate=true;puffs.castShadow=true;puffs.receiveShadow=true;scene.add(puffs);
+  const sw=x1-sx0,scx=(sx0+x1)/2;                           /* cầu thang phụ ở cuối vườn, dẫn lên sảnh dài */
+  for(let k=1;k<=n;k++)box(sw,k*rise,tread,scx,0,zS+(n-k)*tread+tread/2,stone);
+  box(.4,LV+.3,n*tread,sx0-.2,0,zS+n*tread/2,gray);box(.4,LV+.3,n*tread,x1+.2,0,zS+n*tread/2,gray);
+ }
+}
+
+/* ===== Green Study Corner: giữa sảnh dài tòa A, có tủ sách sát tường và bàn ghế ngoài trời ===== */
+curId='study';
+{const ar=RZ(1251,1727,zA1,zA2),x0=PX(1251),x1=ar.x+ar.w/2,cx=(x0+x1)/2,zN=zA2,
+  wood=M(0x7c4a21,.8),pale=M(0xe7d9bd,.7),turf=M(0x5aa02c,.95),chair=M(0x2f7d32,.7),pot=M(0x8b5a2b,.8),leaf=M(0x3f9a3a,.85);
+ box(10.4,.06,4.2,cx,LV,zN+2.2,turf);                                       /* thảm cỏ nhân tạo */
+ const bk=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({roughness:.7}),6*4*16),dm=new THREE.Object3D(),col=new THREE.Color(),
+  pal=[0xdc2626,0x2563eb,0xfacc15,0x16a34a,0xf97316,0x9333ea,0x0ea5e9,0xf1f5f9];
+ let bi=0;
+ for(let u=0;u<6;u++){                                                      /* 6 tủ sách sát tường tòa A */
+  const ux=cx-3.75+u*1.5;
+  box(1.5,1.84,.03,ux,LV,zN+.115,wood);box(.04,1.84,.45,ux-.73,LV,zN+.325,wood);box(.04,1.84,.45,ux+.73,LV,zN+.325,wood);
+  for(let lv=0;lv<5;lv++)box(1.5,.04,.45,ux,LV+lv*.45,zN+.325,wood);
+  for(let lv=0;lv<4;lv++){
+   let bx=ux-.68;const by=LV+lv*.45+.04;
+   while(bx<ux+.6){const w=.07+rnd()*.07,h=.26+rnd()*.12;if(bx+w>ux+.69)break;
+    dm.position.set(bx+w/2,by+h/2,zN+.38);dm.scale.set(w,h,.28);dm.updateMatrix();
+    bk.setMatrixAt(bi,dm.matrix);bk.setColorAt(bi,col.set(pal[Math.floor(rnd()*pal.length)]));bi++;bx+=w+.01}
+  }
+ }
+ bk.count=bi;bk.instanceMatrix.needsUpdate=true;bk.instanceColor.needsUpdate=true;bk.castShadow=false;scene.add(bk);
+ [-3.4,0,3.4].forEach(dx=>{                                                   /* 3 bộ bàn ghế */
+  const tx=cx+dx,tz=zN+2.65;
+  put(new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.06,24),pale),tx,LV+.78,tz);
+  put(new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.75,10),wood),tx,LV+.375,tz);
+  put(new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.06,16),wood),tx,LV+.07,tz);   /* chân đế: mặt trên 0,10 > mặt thảm 0,06 nên không còn trùng mặt phẳng */
+  [[1,0],[0,1],[-1,0],[0,-1]].forEach(([ax,az])=>{
+   const px=tx+ax*1.0,pz=tz+az*1.0;
+   box(.42,.05,.42,px,LV+.42,pz,chair);box(.06,.42,.06,px,LV,pz,wood);
+   if(ax)box(.04,.4,.42,px+ax*.2,LV+.47,pz,chair);else box(.42,.4,.04,px,LV+.47,pz+az*.2,chair);
+  });
+ });
+ [[-1.7,0x3f9a3a],[1.7,0x5cb85c]].forEach(([dx,pc])=>{                       /* 2 chiếc dù xanh đặt ở giữa các bàn */
+  const ux=cx+dx,uz=zN+2.65;
+  put(new THREE.Mesh(new THREE.CylinderGeometry(.28,.3,.08,14),wood),ux,LV+.09,uz);     /* đế dù */
+  put(new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.2,8),wood),ux,LV+1.1,uz);
+  put(new THREE.Mesh(new THREE.ConeGeometry(1.5,.5,14),M(pc,.8)),ux,LV+2.3,uz);
+ });
+ [[-5.05,.6],[5.05,.6],[-4.85,4.2],[4.85,4.2]].forEach(([dx,dz])=>{          /* chậu cây */
+  box(.7,.45,.7,cx+dx,LV,zN+dz,pot);
+  put(new THREE.Mesh(new THREE.DodecahedronGeometry(.5,1),leaf),cx+dx,LV+.8,zN+dz);
+ });
+ label(L.study.t,cx,LV+3.6,zN+2.65);
+}
+
+/* ===== Tòa T (góc bo tròn) ===== */
+curId='T';
+{const r=Rn(1482,135,1773,398,-NK,DXR),rad=2.8,H=4*FH;   /* 4 tầng: tầng hầm + 3 tầng trên */
+ rrBox(r.w,r.d,rad,H,r.x,0,r.z,white);rrBox(r.w+.6,r.d+.6,rad+.3,.35,r.x,H,r.z,gray);rrBox(r.w*.5,r.d*.5,1.2,.2,r.x,H+.35,r.z,sky);
+ [1,2,3].forEach(i=>rrBox(r.w+.2,r.d+.2,rad+.1,.2,r.x,i*FH-.1,r.z,gray));
+ for(let k=0;k<4;k++){if(k===0)rrBox(r.w+.1,r.d+.1,rad+.05,.7,r.x,FH-1.3,r.z,glassB);else rrBox(r.w+.1,r.d+.1,rad+.05,FH*.56,r.x,k*FH+FH*.2,r.z,glass)}
+ box(2.4,H+.2,1.2,r.x-r.w/4,0,r.z+r.d/2+.5,terra);
+ label(L.T.t,r.x,H+1.8,r.z);}
+
+/* cầu bộ hành bằng thép bình thường: ván sắt + hàng rào chắn hai bên (cx,cz: tâm; len: chiều dài; wid: bề rộng; y0: mặt cầu; alongZ: dài theo trục z) */
+function catwalk(cx,cz,len,wid,y0,alongZ,piers,opt){
+  const o=opt||{};
+  const deck=M(0x4b5563,.45),beam=M(0x374151,.5),rail=M(0x9aa3ad,.4),sd=wid/2-.05,
+    seg=(t,s,y,l,w,h,m)=>alongZ?box(w,h,l,cx+s,y,cz+t,m):box(l,h,w,cx+t,y,cz+s,m);
+  seg(0,0,y0-.1,len,wid,.1,deck);                                                  /* ván sắt */
+  for(let t=-len/2+.8;t<len/2-.4;t+=1.6)seg(t,0,y0,.05,wid-.15,.025,beam);          /* mạch nối giữa các tấm thép */
+  [-1,1].forEach(sg=>seg(0,sg*(wid/2-.1),y0-.38,len,.14,.28,beam));                /* dầm thép dọc hai bên */
+  for(let t=-len/2+1;t<len/2;t+=3.2)seg(t,0,y0-.3,.12,wid-.2,.2,beam);              /* dầm ngang */
+  [-1,1].forEach(sg=>{                                                              /* hàng rào chắn hai bên */
+    seg(0,sg*sd,y0+1.0,len,.07,.06,rail);seg(0,sg*sd,y0+.55,len,.04,.04,rail);seg(0,sg*sd,y0,len,.03,.14,deck);
+    const n=Math.max(2,Math.round(len/1.3));
+    for(let i=0;i<=n;i++)seg(-len/2+.15+i*(len-.3)/n,sg*sd,y0,.06,.06,1.05,rail);
+  });
+  (o.ext||[]).forEach(t=>seg(t,0,y0-.3,.14,wid+.8,.2,beam));                                /* dầm ngang kéo dài tới các trụ ngoài */
+  (piers||[]).forEach(t=>[-1,1].forEach(sg=>seg(t,sg*(o.pierS!==undefined?o.pierS:wid/2-.2),0,.18,.18,o.pierTop!==undefined?o.pierTop:y0-.38,beam)));   /* trụ thép đỡ */
+}
+
+/* ===== Cầu nối / hành lang (trang trí, không tương tác) ===== */
+curId=null;
+{const k0=Rn(1250,182,1485,336,-NK),c1=RX(PX(1250),PX(1485)+DXR,k0.z-k0.d/2,k0.z+k0.d/2);   /* cầu nối K ↔ T */
+ box(c1.w,3.6,c1.d,c1.x,0,c1.z,white);box(c1.w+.4,.3,c1.d+.4,c1.x,3.6,c1.z,gray);
+ for(let xx=c1.x-c1.w/2+1.2;xx<=c1.x+c1.w/2-1;xx+=2.2)box(1.5,1.3,c1.d+.1,xx,1,c1.z,glass);
+ /* (đã bỏ dãy nhà hành lang nối tòa C / trục đa năng với tòa K) */}
+{ /* 2 cây cầu thép bình thường (ván sắt + lan can hai bên) XẾP CHỒNG nối trục đa năng sang tòa K: tầng 2 (cao 2·FH) và tầng 3 (cao 3·FH) */
+  const kk=Rn(997,165,1250,373,-NK),z1=kk.z+kk.d/2-.3,z2=zC1-TXN+.3,len=z2-z1,zc=(z1+z2)/2,bx=kk.x,pt=[-len/4,len/4];
+  catwalk(bx,zc,len,2.4,2*FH+.05,true,[],{ext:pt});                                   /* cầu tầng 2 (dưới) tựa vào các trụ ngoài của cầu tầng 3 */
+  catwalk(bx,zc,len,2.4,3*FH+.05,true,pt,{pierS:1.5,pierTop:3*FH+.05-.38});               /* cầu tầng 3 (trên), hai hàng trụ thép đứng hai bên cầu dưới */
+}
+
+/* ===== Hội trường 700 ===== */
+curId='hall';
+{const r=RZ(438,762,zA2-13,zA2),hx=r.x,hz=r.z,HH=10,HF=HH/3;   /* mặt nam thẳng hàng với tòa A; cao 10 */
+ box(13,HH,r.d,hx,0,hz,white);box(13.8,.4,r.d+.8,hx,HH,hz,gray);
+ put(new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,1.1,36),gray),hx,HH+.7,hz);
+ box(1.8,HH,r.d+.1,hx-6.4,0,hz,terra);   /* nhô ra khỏi thân nhà 0,8 để không trùng mặt phẳng với tường trắng */
+ [HF-.1,2*HF-.1].forEach(y=>box(13.2,.25,r.d+.2,hx,y,hz,gray));
+ for(let k=0;k<3;k++)for(let xx=hx-4;xx<=hx+5;xx+=2.5)box(1.6,1.9,r.d+.15,xx,k*HF+.7,hz,glass);
+ label(LB('hall'),hx,HH+2.6,hz);
+ /* Bục sân khấu lớn ở mặt sau hội trường (mặt hướng ra sân trường, phía bắc) */
+ {const z0=hz-r.d/2,sw=11.2,sd=4.6,sh=1.08,zc=z0-sd/2+.05,ds=sd+.1,
+   wood=M(0xa86f3c,.8),fas=M(0xe8e2d4,.85),cur=M(0x7f1d1d,.9),lamp=M(0xfff3b0,.3,{emissive:0xfff3b0,emissiveIntensity:.9});
+  box(sw,sh-.08,ds,hx,0,zc,fas);                                   /* thân bục */
+  box(sw+.12,.08,ds+.1,hx,sh-.08,zc,wood);                         /* mặt sàn gỗ */
+  box(sw,.2,.06,hx,.4,z0-sd-.03,terra);                            /* dải gạch ở mép trước */
+  [0,1].forEach(j=>box(3.6,.72-j*.36,.5,hx,0,z0-sd-.25-j*.5,fas));   /* bậc lên sân khấu ở giữa */
+  box(sw-1.4,3.6,.1,hx,sh,z0-.15,cur);                              /* phông nền (màn đỏ) */
+  [-1,1].forEach(sg=>box(.5,4.2,.4,hx+sg*(sw/2-.35),sh,z0-.25,white));   /* hai cột khung sân khấu */
+  box(sw,.5,.4,hx,4.78,z0-.25,white);                               /* xà ngang phía trên */
+  for(let i=0;i<5;i++)box(.5,.12,.3,hx-4+i*2,4.66,z0-.28,lamp);     /* đèn sân khấu */
+  put(sign('SÂN KHẤU',512,72,44,5,.5),hx,5.03,z0-.46).rotation.y=Math.PI;   /* biển hiệu quay ra sân trường */
+ }
+ curId=null;   /* cầu thép (ván sắt + lan can hai bên) nối hội trường với trục đa năng */
+ const bx=RX(PX(762)+DXL,PX(987),(zA1+zA2)/2-.9,(zA1+zA2)/2+.9);   /* ngang tầm tòa A */
+ catwalk(bx.x,bx.z,bx.w+.6,bx.d,FH+.05,false,[-(bx.w+.6)/4,(bx.w+.6)/4]);}
+
+/* ===== Sân trường + cột cờ ===== */
+curId='yard';
+{const y=RX(-24.6+DXL,-2.6+DXL,PZ(855),zA2-13-4.6-1.4);   /* dừng cách chân bậc thang sân khấu 0,4 */box(y.w,.58,y.d,y.x,-.5,y.z,M(0xd9c9a3,.85));   /* sân trường phóng to, kéo tới sát hội trường 700 */
+ const fx=-16.7+DXL,fz=10.2,fw=3.4,fh=2.1,fcx=fx+fw/2;
+ put(new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,10.5,12),gray),fx,5.25,fz);
+ box(fw,fh,.05,fcx,7.95,fz,M(0xdc2626));
+ const starShape=new THREE.Shape();
+ for(let i=0;i<10;i++){const r=i%2?.16:.4,a=Math.PI/2+i*Math.PI/5,px=Math.cos(a)*r,py=Math.sin(a)*r;i?starShape.lineTo(px,py):starShape.moveTo(px,py)}
+ starShape.closePath();
+ const starMat=new THREE.MeshBasicMaterial({color:0xfacc15,side:THREE.DoubleSide});
+ [-.035,.035].forEach(dz=>{const m=put(new THREE.Mesh(new THREE.ShapeGeometry(starShape),starMat),fcx,9,fz+dz);m.scale.set(1.9,1.9,1)});
+ label(L.yard.t,y.x,2.4,y.z);}
+
+/* ===== Sân bóng rổ (nằm giữa tòa C và tòa B, dọc theo trục Đông-Tây) ===== */
+curId='court';
+{const r=RX(13.4,31.6,zC2+2,zB1-2),cx=r.x,cz=r.z,Lc=r.w-1.6,Wc=r.d-.8,kl=Lc*.17,kw=Wc*.36,
+  apM=M(0x2c5f8a,.9),plM=M(0x3d8bc9,.9),jM=M(0x346f9d,.9),kM=M(0xe4572e,.85),ln=M(0xffffff,.6),rimM=M(0xf97316,.5),bbM=M(0xf1f5f9,.4),poleM=M(0x475569,.5),sq=M(0xdc2626,.5),
+  ringM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,side:THREE.DoubleSide}),
+  nm=(()=>{const t=netTex();t.repeat.set(16,3);return new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false})})();
+ box(r.w,.6,r.d,cx,-.5,cz,apM);box(Lc,.04,Wc,cx,.1,cz,plM);
+ for(let i=1;i<8;i++)box(.04,.02,Wc,cx-Lc/2+i*Lc/8,.14,cz,jM);
+ for(let j=1;j<3;j++)box(Lc,.02,.04,cx,.14,cz-Wc/2+j*Wc/3,jM);
+ box(Lc,.04,.12,cx,.14,cz-Wc/2,ln);box(Lc,.04,.12,cx,.14,cz+Wc/2,ln);box(.12,.04,Wc,cx-Lc/2,.14,cz,ln);box(.12,.04,Wc,cx+Lc/2,.14,cz,ln);
+ box(.1,.04,Wc,cx,.14,cz,ln);
+ const rc=Math.min(Wc*.15,1.5);put(new THREE.Mesh(new THREE.RingGeometry(rc-.06,rc+.06,48),ringM),cx,.19,cz).rotation.x=-Math.PI/2;
+ [-1,1].forEach(s=>{
+  box(kl,.03,kw,cx+s*(Lc/2-kl/2),.14,cz,kM);box(.1,.04,kw,cx+s*(Lc/2-kl),.14,cz,ln);
+  put(new THREE.Mesh(new THREE.RingGeometry(Wc*.46-.06,Wc*.46+.06,32,1,s>0?Math.PI-1.15:-1.15,2.3),ringM),cx+s*(Lc/2-.65),.19,cz).rotation.x=-Math.PI/2;
+  put(new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,3.8,10),poleM),cx+s*(Lc/2+.45),2,cz);
+  box(.75,.12,.12,cx+s*(Lc/2+.075),3.44,cz,poleM);
+  box(.08,1.05,1.8,cx+s*(Lc/2-.3),2.8,cz,bbM);
+  put(new THREE.Mesh(new THREE.TorusGeometry(.3,.03,8,20),rimM),cx+s*(Lc/2-.65),3.05,cz).rotation.x=Math.PI/2;
+  put(new THREE.Mesh(new THREE.CylinderGeometry(.3,.17,.45,16,1,true),nm),cx+s*(Lc/2-.65),2.825,cz).castShadow=false;
+  {const xf=cx+s*(Lc/2-.35);
+   box(.02,.04,.66,xf,3.05,cz,sq);box(.02,.04,.66,xf,3.47,cz,sq);box(.02,.46,.04,xf,3.05,cz-.31,sq);box(.02,.46,.04,xf,3.05,cz+.31,sq);
+   box(.02,.04,1.8,xf,2.8,cz,poleM);box(.02,.04,1.8,xf,3.81,cz,poleM);box(.02,1.05,.04,xf,2.8,cz-.88,poleM);box(.02,1.05,.04,xf,2.8,cz+.88,poleM)}
+ });
+ put(new THREE.Mesh(new THREE.SphereGeometry(.24,24,16),new THREE.MeshStandardMaterial({map:ballTex('bask'),roughness:.7})),cx+1.5,.38,cz+.6);
+ label(L.court.t,cx,5.5,cz);}
+
+/* ===== Chỗ để xe (giữa tòa B và tòa A) ===== */
+function car(x,z,c,bus,dirv){
+  const dr=dirv||(z>33?1:-1),dk=M(0x111827,.9),hub=M(0xcbd5e1,.4),body=M(c,.3),
+   hl=M(0xfff3b0,.3,{emissive:0xfff3b0,emissiveIntensity:.6}),tl=M(0xdc2626,.4,{emissive:0xdc2626,emissiveIntensity:.5}),
+   wheel=(wx,wz,r)=>{[[r,dk,.16],[r*.5,hub,.18]].forEach(a=>{put(new THREE.Mesh(new THREE.CylinderGeometry(a[0],a[0],a[2],14),a[1]),wx,r,wz).rotation.x=Math.PI/2})};
+  if(bus){
+    const L=4.8,W=1.4;
+    box(L,1.3,W,x,.3,z,body);box(L+.02,.2,W+.02,x,.3,z,dk);box(L+.02,.1,W+.02,x,.6,z,white);
+    for(let i=0;i<5;i++)box(.62,.5,W+.02,x-dr*.5+(i-2)*.72,.95,z,glass);
+    box(.7,1,.05,x+dr*1.6,.4,z+dr*(W/2),M(0x93c5fd,.2));
+    box(.04,.45,1.2,x+dr*L/2,.9,z,glass);box(.04,.45,1.2,x-dr*L/2,.9,z,glass);
+    box(.04,.16,.8,x+dr*(L/2+.01),1.38,z,M(0xfacc15,.4,{emissive:0xfacc15,emissiveIntensity:.5}));
+    box(L-.1,.06,W-.1,x,1.6,z,M(0xe5e7eb,.5));box(1.2,.16,.8,x-dr*.8,1.66,z,gray);
+    [-1.5,1.5].forEach(o=>{wheel(x+o,z+W/2-.04,.32);wheel(x+o,z-W/2+.04,.32)});
+    [-.5,.5].forEach(o=>{box(.05,.14,.24,x+dr*L/2,.5,z+o,hl);box(.05,.14,.24,x-dr*L/2,.5,z+o,tl)});
+    box(.12,.14,W+.04,x+dr*(L/2+.04),.3,z,dk);box(.12,.14,W+.04,x-dr*(L/2+.04),.3,z,dk);
+    box(.03,.12,.4,x-dr*(L/2+.07),.45,z,white);
+  }else{
+    const L=2.4,W=1.2;
+    box(L,.42,W,x,.2,z,body);
+    box(L*.52,.36,W*.86,x-dr*.1,.62,z,glass);box(L*.5,.06,W*.9,x-dr*.1,.98,z,body);
+    [-.3,.3].forEach(o=>{wheel(x+o*L,z+W/2-.04,.22);wheel(x+o*L,z-W/2+.04,.22)});
+    [-.38,.38].forEach(o=>{box(.05,.1,.2,x+dr*L/2,.3,z+o,hl);box(.05,.1,.2,x-dr*L/2,.3,z+o,tl)});
+    box(.1,.1,W+.04,x+dr*(L/2+.04),.14,z,dk);box(.1,.1,W+.04,x-dr*(L/2+.04),.14,z,dk);
+    box(.03,.1,.3,x-dr*(L/2+.06),.27,z,white);
+    [-1,1].forEach(sz=>box(.1,.07,.1,x+dr*.2,.66,z+sz*(W/2+.07),body));
+  }
+}
+/* xe máy và xe đạp (trục dọc là trục x cục bộ, mũi xe về phía +x; đặt trong nhóm grp) */
+function moto(c){
+  const dk=M(0x111827,.9),hub=M(0xcbd5e1,.4),body=M(c,.35),seat=M(0x1f2937,.8),
+   hl=M(0xfff3b0,.3,{emissive:0xfff3b0,emissiveIntensity:.6}),tl=M(0xdc2626,.4,{emissive:0xdc2626,emissiveIntensity:.5}),
+   wh=x=>{put(new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.1,14),dk),x,.21,0).rotation.x=Math.PI/2;put(new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.12,10),hub),x,.21,0).rotation.x=Math.PI/2};
+  wh(-.5);wh(.5);
+  box(.95,.14,.26,0,.3,0,body);box(.55,.1,.24,-.18,.46,0,seat);box(.38,.24,.28,.2,.34,0,body);
+  box(.1,.5,.1,.5,.2,0,dk);box(.08,.06,.5,.46,.74,0,dk);box(.07,.12,.14,.58,.62,0,hl);
+  box(.3,.04,.14,.5,.46,0,body);box(.3,.05,.18,-.48,.44,0,body);box(.05,.08,.12,-.62,.44,0,tl);box(.4,.06,.08,-.2,.2,.16,hub);
+}
+function bike(c){
+  const dk=M(0x111827,.9),fr=M(c,.4),sd=M(0x1f2937,.8);
+  [-.42,.42].forEach(x=>put(new THREE.Mesh(new THREE.TorusGeometry(.2,.02,6,18),dk),x,.22,0));
+  box(.6,.03,.03,0,.42,0,fr);
+  put(new THREE.Mesh(new THREE.BoxGeometry(.6,.03,.03),fr),-.02,.32,0).rotation.z=-.62;
+  box(.03,.4,.03,-.2,.22,0,fr);box(.16,.04,.08,-.22,.64,0,sd);box(.03,.38,.03,.36,.3,0,fr);box(.04,.04,.34,.36,.7,0,dk);box(.28,.03,.03,-.3,.2,0,fr);
+}
+curId='parking';
+{const r=RX(13.4,31.6,zB2+2,zA1-2),cx=r.x,cz=r.z,n=16,span=r.w-1.2,pitch=span/n,x0=cx-span/2,
+  mcols=[0xdc2626,0x1e293b,0x2563eb,0xfacc15,0x16a34a,0x94a3b8,0xffffff,0xf97316],
+  rows=[[-4.3,-Math.PI/2,'moto'],[-1.6,Math.PI/2,'bike'],[1.6,-Math.PI/2,'bike'],[4.3,Math.PI/2,'moto']];   /* bốn hàng, mũi xe hướng ra lối đi */
+ box(r.w,.58,r.d,cx,-.5,cz,M(0x4b5563,.9));
+ rows.forEach(([off,rot,kind])=>{
+  for(let i=0;i<=n;i++)box(.06,.03,1.7,x0+i*pitch,.09,cz+off,white);   /* vạch ô đỗ */
+  for(let i=0;i<n;i++)if(rnd()<.78){
+   const isM=kind==='moto'?rnd()<.85:rnd()<.15,g=new THREE.Group();
+   g.position.set(x0+(i+.5)*pitch,0,cz+off);g.rotation.y=rot;scene.add(g);
+   grp=g;(isM?moto:bike)(mcols[Math.floor(rnd()*mcols.length)]);grp=null;
+  }});
+ for(let x=x0+1;x<x0+span-1;x+=3)box(1.2,.03,.1,x,.09,cz,white);
+ label(L.parking.t,cx,2.6,cz);}
+
+/* ===== Lối đi lát đá nối các đầu đường hầm (qua khoảng giữa các tòa) ===== */
+curId=null;
+{const tx=(TUN.x1+TUN.x2)/2,tw=TUN.x2-TUN.x1,st=M(0xcfc8b8,.9);
+ [[zC2,zB1],[zB2,zA1],[zA2,zA2+DKD+3.4],[zC1-4,zC1]].forEach(([a,b])=>{box(tw,.06,b-a,tx,0,(a+b)/2,st);[-1,1].forEach(sg=>box(.08,.03,b-a,tx+sg*(tw/2-.1),.06,(a+b)/2,white))});}
+
+/* ===== Vườn địa lý ===== */
+curId='geo';
+let vane;
+{const r=RZ(1415,1750,PZ(398)-NK+3.2,zC1-3,DXR),cx=r.x,cz=r.z,w=r.w,d=r.d;
+ box(w,.58,d,cx,-.5,cz,lawn);box(1.4,.6,d,cx,-.5,cz,pathM);box(w,.6,1.4,cx,-.5,cz,pathM);
+ for(let x=cx-w/2;x<=cx+w/2+.01;x+=2){box(.2,1.1,.2,x,.08,cz-d/2,woodM);box(.2,1.1,.2,x,.08,cz+d/2,woodM)}
+ [-d/2+1.6,d/2-1.6].forEach(o=>[cx-w/2,cx+w/2].forEach(x=>box(.2,1.1,.2,x,.08,cz+o,woodM)));
+ [.45,.85].forEach(y=>{
+  box(w,.1,.1,cx,y,cz-d/2,woodM);box(w,.1,.1,cx,y,cz+d/2,woodM);
+  [cx-w/2,cx+w/2].forEach(x=>{box(.1,.1,d/2-1,x,y,cz-d/4-.1,woodM);box(.1,.1,d/2-1,x,y,cz+d/4+.1,woodM)});
+ });
+ {const zb=d/2-1.3;[[-5.6,-zb],[-3.2,-zb],[3.4,-zb],[5.8,-zb],[-5.6,zb],[-3.3,zb],[3.6,zb],[5.8,zb],[-2.4,-zb+1.5],[2.4,zb-1.5],[-5.4,0],[5.6,0]].forEach((b,i)=>bush(cx+b[0],cz+b[1],.8+(i%3)*.12))}
+ box(.7,.15,.7,cx,.08,cz,gray);
+ put(new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,4,10),gray),cx,2.23,cz);
+ box(1.8,.08,.08,cx,3.2,cz,gray);box(.08,.08,1.8,cx,3.2,cz,gray);
+ vane=new THREE.Group();vane.position.set(cx,4.35,cz);scene.add(vane);
+ const vp=(m,x,y,z)=>{m.position.set(x,y,z);m.castShadow=true;vane.add(m);m.userData.id='geo';clickable.push(m);return m};
+ vp(new THREE.Mesh(new THREE.BoxGeometry(1.8,.1,.1),vaneM),0,0,0);
+ vp(new THREE.Mesh(new THREE.ConeGeometry(.2,.5,12),vaneM),1.05,0,0).rotation.z=-Math.PI/2;
+ vp(new THREE.Mesh(new THREE.BoxGeometry(.5,.45,.04),vaneM),-.85,.2,0);
+ label(L.geo.t,cx,6.2,cz);}
+
+/* ===== Vườn hoa ===== */
+curId='flower';
+{const r=RZ(205,723,SB-8.5,SB-4.3,DXL),brick=M(0xb8a99a,.8),soil=M(0x5b3a1e,.95),cols=[0xef4444,0xfacc15,0xf472b6,0xa855f7,0xfb923c,0xffffff,0x60a5fa],fl=[],hw=r.w/2-.7,hd=r.d/2-.7;
+ rrBox(r.w,r.d,1.5,.5,r.x,0,r.z,brick);rrBox(r.w-.8,r.d-.8,1.1,.54,r.x,0,r.z,soil);
+ for(let i=0;i*.5<=hw*2;i++)for(let j=0;j*.5<=hd*2;j++){
+  const fx=-hw+i*.5+(rnd()-.5)*.18,fz=-hd+j*.5+(rnd()-.5)*.18;
+  if(Math.abs(fx)>hw-.9&&Math.abs(fz)>hd-.9&&Math.hypot(Math.abs(fx)-(hw-.9),Math.abs(fz)-(hd-.9))>.9)continue;
+  fl.push([r.x+fx,.68,r.z+fz,cols[Math.floor(rnd()*cols.length)]]);
+ }
+ const im=new THREE.InstancedMesh(new THREE.SphereGeometry(.17,8,6),new THREE.MeshStandardMaterial({roughness:.6}),fl.length),dm=new THREE.Object3D(),c=new THREE.Color();
+ fl.forEach((f,i)=>{dm.position.set(f[0],f[1],f[2]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);im.setColorAt(i,c.set(f[3]))});
+ im.castShadow=true;scene.add(im);
+ label(L.flower.t,r.x,2.4,r.z);}
+
+/* ===== Cổng chính ===== */
+curId='gate';
+{const r=RZ(1223,1523,SB-4.4,SB),cx=r.x,cz=r.z;
+ [-5.4,5.4].forEach(dx=>box(1,3.6,1.4,cx+dx,0,cz,terra));
+ box(12,.6,2.6,cx,3.6,cz,gray);
+ put(sign('CỔNG CHÍNH',512,72,44,5.5,.55),cx,3.9,cz+1.31);
+ label(LB('gate'),cx,5.4,cz);}
+
+/* ===== Bến xe buýt (trên vỉa hè) ===== */
+curId='bus';
+{const dk=M(0x334155,.5),rf=M(0x1f5fae,.4),wd=M(0x9a6b3c,.8),bx=-17.05+DXL,bz=SB+1.3,
+  gl=new THREE.MeshStandardMaterial({color:0xbfdbfe,roughness:.1,transparent:true,opacity:.35,depthWrite:false});
+ [bx-2.4,bx+2.4].forEach(x=>[bz-.9,bz+.9].forEach(z=>box(.12,2.4,.12,x,.2,z,dk)));
+ box(5.4,.12,2.4,bx,2.6,bz,rf);
+ box(5.4,.45,.08,bx,2.35,bz+1.16,rf);
+ put(sign('BẾN XE BUÝT',512,72,44,3.6,.36),bx,2.575,bz+1.205);
+ box(4.8,1.8,.05,bx,.4,bz-.95,gl);box(.05,1.8,1.6,bx-2.4,.4,bz,gl);
+ box(3.6,.08,.5,bx,.65,bz-.4,wd);box(3.6,.38,.06,bx,.73,bz-.67,wd);
+ [bx-1.5,bx+1.5].forEach(x=>box(.08,.45,.4,x,.2,bz-.4,dk));
+ [bx-.6,bx+.6].forEach(x=>box(.06,.26,.5,x,.73,bz-.4,dk));
+ put(new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.9,8),dk),bx+3.4,1.65,bz+.6);
+ put(sign('BUS',128,128,48,.8,.8),bx+3.4,2.75,bz+.67);
+ box(.38,.6,.38,bx+2.8,.2,bz+.5,M(0x16a34a,.6));
+ label(LB('bus'),bx,4.2,bz);}
+
+/* ===== Hàng rào xanh bao quanh trường (chừa lối cổng chính) ===== */
+curId=null;
+const fenceM=M(0x1f5fae,.45),postM=M(0x15427a,.45),bars=[];
+function fence(x1,z1,x2,z2){
+  const h=z1===z2,len=h?Math.abs(x2-x1):Math.abs(z2-z1),cx=(x1+x2)/2,cz=(z1+z2)/2;
+  [.45,2.25].forEach(y=>h?box(len,.14,.1,cx,y,cz,fenceM):box(.1,.14,len,cx,y,cz,fenceM));
+  const np=Math.max(1,Math.round(len/4));
+  for(let i=0;i<=np;i++){const t=i/np,px=x1+(x2-x1)*t,pz=z1+(z2-z1)*t;box(.34,3.2,.34,px,0,pz,postM);box(.5,.12,.5,px,3.2,pz,postM)}
+  const nb=Math.floor(len/.7);
+  for(let i=1;i<nb;i++){const t=i/nb;bars.push([x1+(x2-x1)*t,z1+(z2-z1)*t])}
+}
+{const gx=PX((1223+1523)/2);
+ fence(-PXW,PT,PXW,PT);fence(-PXW,PT,-PXW,SB);fence(PXW,PT,PXW,SB);
+ fence(-PXW,SB,gx-5.9,SB);fence(gx+5.9,SB,PXW,SB);}
+{const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.16,2.5,.16),fenceM,bars.length),dm=new THREE.Object3D();
+ bars.forEach((p,i)=>{dm.position.set(p[0],1.55,p[1]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});
+ im.castShadow=true;im.receiveShadow=true;scene.add(im)}
+
+/* ===== Viền cây và bụi cây bao quanh trường, nằm ngoài hàng rào (không tương tác) ===== */
+for(let x=-46;x<=46;x+=2.2)bush(x+(rnd()-.5)*.5,PT-.9+(rnd()-.5)*.4,1.05+rnd()*.35);
+for(let z=PT;z<=SB;z+=2.2){bush(-(PXW+1.2)+(rnd()-.5)*.4,z,1.05+rnd()*.35);bush((PXW+1.2)+(rnd()-.5)*.4,z,1.05+rnd()*.35)}
+for(let x=-45;x<=46;x+=4.2){tree(x+(rnd()-.5)*.8,PT-2.4,1.2+rnd()*.3);tree(x+2.1+(rnd()-.5)*.8,PT-4.1,1.3+rnd()*.3)}
+for(let z=PT;z<=SB;z+=4.2){
+  tree(-(PXW+2.8)+(rnd()-.5)*.5,z+(rnd()-.5)*.8,1.15+rnd()*.3);tree(-(PXW+4.8),z+2.1,1.25+rnd()*.3);
+  tree((PXW+2.8)+(rnd()-.5)*.5,z+(rnd()-.5)*.8,1.15+rnd()*.3);tree(PXW+4.8,z+2.1,1.25+rnd()*.3);
+}
+
+/* ===== Xe trên đường Hoàng Minh Giám ===== */
+car(-17+DXL,SB+4.3,0xdc2626,true,1);car(6,SB+4.5,0xffffff,false,1);car(24,SB+7.4,0x1e293b,false,-1);car(-8,SB+7.5,0xfacc15,false,-1);
+
+/* ===== CHỌN ĐỊA ĐIỂM ===== */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let helper=null,cur=null,curL=null,edLid=null,arm='',tab='info',qi=0,score=0,picked=-1,nOpts=4,draft=newDraft(),emsg='',sub=0,selm=[],txt='',okq=false,ord=[],op=0,skipped=[],hinted=false,hid=[],gift=null;
+const glowMats=new Map();
+function glow(mt){if(!mt.emissive)return mt;let g=glowMats.get(mt);if(!g){g=mt.clone();g.emissive.set(0xf59e0b);g.emissiveIntensity=.45;glowMats.set(mt,g)}return g}
+function clearSel(){if(helper){scene.remove(helper);helper.geometry.dispose();helper=null}clickable.forEach(m=>{if(m.userData.m0)m.material=m.userData.m0})}
+function select(id){
+  if(isAreaLocked(id)){showLocked(id);return}
+  document.body.classList.remove('pg');saveSess();cur=id;curL=null;tab=mode==='edit'?'edit':'quiz';edLid=null;arm='';
+  if(mode==='play'){const a=lessonsOf(id);if(a.length===1)startLesson(a[0].ls)}   /* khu vực chỉ có 1 bài: vào làm luôn */
+  nOpts=4;draft=newDraft();emsg='';
+  clearSel();
+  const ms=clickable.filter(m=>m.userData.id===id),bb=new THREE.Box3();
+  ms.forEach(m=>{bb.expandByObject(m);m.userData.m0=m.userData.m0||m.material;m.material=glow(m.userData.m0)});
+  const sz=bb.getSize(new THREE.Vector3()),cc=bb.getCenter(new THREE.Vector3()),pad=.3;
+  const og=new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(new THREE.BoxGeometry(sz.x+pad,sz.y+pad,sz.z+pad)));
+  helper=new LineSegments2(og,lineMat);helper.position.copy(cc);scene.add(helper);
+  const c=bb.getCenter(new THREE.Vector3());controls.target.set(c.x,Math.min(c.y,4),c.z);
+  render();
+}
+let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);
+  const h=ray.intersectObjects(clickable)[0];if(h)select(h.object.userData.id);
+});
+
+/* ===== PANEL ===== */
+const P=document.getElementById('panel');
+const lt=document.getElementById('lt'),lc=document.getElementById('labels');
+lt.onclick=()=>{const hide=lc.style.display!=='none';lc.style.display=hide?'none':'block';lt.textContent=hide?'Hiện thẻ tên':'Ẩn thẻ tên'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function newDraft(t){return{q:'',o:[],a:0,m:[],s:'',l:'',h:'',r:'',k:'',t:t||'mc'}}
+const sess={};   /* tiến trình làm dở của từng BÀI, để quay lại làm tiếp */
+const qsigL=ls=>ls.q.map(x=>qt(x)+':'+(x.k||'')+':'+(x.o?x.o.length:'')).join('|');   /* cấu trúc danh sách câu hỏi của bài, để biết tiến trình đã lưu còn khớp không */
+function resetPlay(){   /* xóa toàn bộ trạng thái làm bài (câu hỏi vừa bị thay đổi nên các chỉ số cũ không còn đúng) */
+  for(const o of [prog,gotR,keyed,done,sess])for(const k in o)delete o[k];
+  inv.hint=inv.fifty=inv.retry=0;curL=null;ord=[];op=0;qi=0;skipped=[];score=0;resetQ();
+}
+function saveSess(){
+  if(!curL||mode!=='play')return;
+  const a=P.querySelector('#ans');if(a&&tab==='quiz')txt=a.value;
+  sess[curL.id]={sg:qsigL(curL),ord:ord.slice(),op,qi,score,skipped:skipped.slice(),picked,sub,selm:selm.slice(),txt,okq,hinted,hid:hid.slice(),gift};
+}
+function loadSess(ls){
+  const x=sess[ls.id];if(!x||x.sg!==qsigL(ls))return false;
+  ord=x.ord.slice();op=x.op;qi=x.qi;score=x.score;skipped=x.skipped.slice();picked=x.picked;sub=x.sub;selm=x.selm.slice();txt=x.txt;okq=x.okq;hinted=x.hinted;hid=x.hid.slice();gift=x.gift;
+  return true;
+}
+function syncQuiz(){document.body.classList.toggle('quizing',mode==='play'&&!!cur&&tab==='quiz'&&P.style.display==='block')}
+function resetQ(){picked=-1;sub=0;selm=[];txt='';okq=false;hinted=false;hid=[];gift=null}
+function resetRound(ls){ord=ls.q.map((_,i)=>i).filter(i=>!isSp(ls.q[i])||!gotR[ls.id+':'+i]);op=0;qi=ord.length?ord[0]:ls.q.length;skipped=[]}
+function startLesson(ls){curL=ls;if(!loadSess(ls)){qi=0;score=0;resetQ();resetRound(ls)}}
+function advance(){op++;qi=op<ord.length?ord[op]:curL.q.length;resetQ();if(qi>=curL.q.length){done[curL.id]=Math.max(done[curL.id]||0,score);updateHud()}}
+function nextLesson(){const a=lessonsOf(cur).filter(x=>x.ls.q.length>0),i=a.findIndex(x=>x.ls.id===curL.id);return i>=0?a[i+1]||null:null}
+function edLesson(){const a=lessonsOf(cur);return (a.find(x=>x.ls.id===edLid)||a[0]||{}).ls||null}
+function edQ(){const e=edLesson();return e?e.q:[]}
+const TL={mc:'Trắc nghiệm',multi:'Nhiều đáp án',short:'Trả lời ngắn',long:'Trả lời dài',reward:'🎁 Phần thưởng',key:'🔑 Chìa khóa'};
+const qt=q=>q.t||'mc';
+const isSp=x=>{const t=qt(x);return t==='reward'||t==='key'};
+const isQ=x=>!isSp(x);
+const nQ=k=>itemsOf(k).filter(isQ).length;
+const nRw=k=>itemsOf(k).filter(x=>qt(x)==='reward').length;
+const nKy=k=>itemsOf(k).filter(x=>qt(x)==='key').length;
+const nQL=ls=>ls.q.filter(isQ).length;
+const qnumL=(ls,i)=>ls.q.slice(0,i+1).filter(isQ).length;
+const hasRew=()=>inv.hint+inv.fifty+inv.retry>0||Object.keys(L).some(k=>nRw(k)>0);
+const REW={hint:{i:'💡',n:'Gợi ý',d:'Xem gợi ý cho câu đang làm'},fifty:{i:'✂️',n:'50:50',d:'Loại bớt đáp án sai (câu trắc nghiệm / nhiều đáp án)'},retry:{i:'🔁',n:'Thử lại',d:'Làm lại câu vừa trả lời sai'}};
+const inv={hint:0,fifty:0,retry:0},gotR={},keyed={};   /* keyed[khuVực] = true khi học sinh đã nhặt chìa khóa của khu vực đó */
+function keyHolders(t){const r=[];for(const k in L)itemsOf(k).forEach(x=>{if(qt(x)==='key'&&x.k===t&&!r.includes(k))r.push(k)});return r}
+function isAreaLocked(t){return mode==='play'&&!keyed[t]&&keyHolders(t).filter(h=>h!==t).length>0}   /* chỉ khóa khi có chìa khóa trỏ tới khu vực đó */
+function deadlocks(){   /* các khu vực không bao giờ mở được (chìa khóa nằm trong khu vực cũng bị khóa) */
+  const hold={};for(const k in L)itemsOf(k).forEach(x=>{if(qt(x)==='key'&&L[x.k]&&x.k!==k)(hold[x.k]=hold[x.k]||[]).push(k)});
+  const open=new Set(Object.keys(L).filter(k=>!hold[k]));let ch=true;
+  while(ch){ch=false;for(const t in hold)if(!open.has(t)&&hold[t].some(h=>open.has(h))){open.add(t);ch=true}}
+  return Object.keys(hold).filter(t=>!open.has(t));
+}
+function refreshLocks(){for(const k in L){const lb=LB(k),lk=isAreaLocked(k);labels.forEach(i=>{if(i.e.textContent===lb)i.e.classList.toggle('locked',lk)})}}
+let toastT=null,toastGo=null;
+function showLocked(t){
+  const hs=keyHolders(t).filter(h=>h!==t);
+  toastGo=hs.find(h=>!isAreaLocked(h))||null;
+  const el=$('toast');
+  el.innerHTML=`🔒 <b>${esc(L[t].t)}</b> đang bị khóa. Hãy tìm chìa khóa ở khu vực ${hs.map(h=>`<b>${esc(L[h].t)}</b>`).join(' hoặc ')}.`+(toastGo?`<div><button class="btn s" id="toast-go">Tới ${esc(L[toastGo].t)}</button></div>`:'');
+  el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),6500);
+}
+const dx=()=>{const o={};if(draft.h.trim())o.h=draft.h.trim();return o};
+function wrongVis(q){
+  const t=qt(q);if(t!=='mc'&&t!=='multi')return[];
+  return q.o.map((_,i)=>i).filter(i=>!(t==='mc'?i===q.a:q.a.includes(i))&&!hid.includes(i));
+}
+function hintText(q){
+  if(q.h&&String(q.h).trim())return String(q.h).trim();
+  const t=qt(q);
+  if(t==='mc'){const w=wrongVis(q);return w.length?`Đáp án đúng không phải “${q.o[w[0]]}”.`:'Hãy đọc kỹ lại câu hỏi và các đáp án còn lại.'}
+  if(t==='multi')return `Có ${q.a.length} đáp án đúng.`;
+  if(t==='short'){const a0=String(q.a[0]||'');return `Đáp án có ${a0.length} ký tự (kể cả khoảng trắng), bắt đầu bằng “${a0.charAt(0)}”.`}
+  const w=String(q.a||'').split(/\s+/).filter(Boolean);
+  return w.length>3?`Ý mở đầu của đáp án tham khảo: “${w.slice(0,3).join(' ')}…”`:'Hãy trình bày đầy đủ và rõ ràng các ý chính.';
+}
+function rewBar(q,t){
+  const fin=t==='long'?sub===2:sub===1;
+  const can={hint:!sub&&!hinted,fifty:!sub&&wrongVis(q).length>=2,retry:fin&&!okq};
+  return `<div class="rw">`+Object.keys(REW).map(k=>`<button class="chip" data-a="use" data-v="${k}" ${can[k]&&inv[k]>0?'':'disabled'} title="${REW[k].d}">${REW[k].i} ${REW[k].n} <b>${inv[k]}</b></button>`).join('')+`</div>`;
+}
+const nz=s=>String(s).normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim().replace(/[.,;:!?]+$/,'');
+function render(){
+  const l=L[cur];P.style.display='block';
+  let h=`<button class="x" data-a="close">✕</button><h3>${esc(l.t)}</h3><div class="tabs">`+
+    (mode==='edit'?[['info','Thông tin'],['edit','Soạn câu hỏi']]:[['info','Thông tin'],['quiz','Làm bài']]).map(t=>`<button class="${tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}</button>`).join('')+'</div>';
+  if(tab==='info')h+=`<p>${esc(l.d)}</p><p class="m">${nQ(cur)} câu hỏi · ${lessonsOf(cur).length} bài${nRw(cur)?` · ${nRw(cur)} phần thưởng 🎁`:''}${nKy(cur)?` · ${nKy(cur)} chìa khóa 🔑`:''} tại địa điểm này</p>${mode==='play'?(nRw(cur)?'<p class="m">🎁 Khu vực này có hộp quà bất ngờ: 💡 Gợi ý · ✂️ 50:50 · 🔁 Thử lại.</p>':'')+'<button class="btn" data-a="tab" data-v="quiz">Làm bài ngay</button>':''}`;
+  else if(tab==='quiz'){
+    const lq=curL?curL.q:[],multi=lessonsOf(cur).length>1;
+    if(!curL){
+      const rows=lessonsOf(cur).filter(x=>x.ls.q.length>0);
+      if(!rows.length)h+='<p>Khu vực này chưa có câu hỏi.</p>';
+      else{
+        h+='<p class="m">Chọn một bài để làm.</p>';
+        L[cur].ch.forEach(c=>{
+          const ls=c.ls.filter(x=>x.q.length>0);if(!ls.length)return;
+          h+=`<div class="chh"><b>${esc(c.t)}</b><span class="m">${ls.filter(x=>done[x.id]!==undefined).length}/${ls.length} bài</span></div>`;
+          ls.forEach(x=>{
+            const n=nQL(x),r=prog[x.id]||[];let a=0,cc=0;x.q.forEach((it,i)=>{if(!isQ(it))return;const v=r[i];if(v===true||v===false){a++;if(v)cc++}});
+            const fin=done[x.id]!==undefined,st=fin?`✔ Hoàn thành · đúng ${cc}/${n}`:sess[x.id]?`Đang làm dở · ${a}/${n}`:a?`${a}/${n}`:'Chưa làm';
+            h+=`<button class="lsb${fin?' dn':''}" data-a="lesson" data-v="${x.id}"><span class="lt">${esc(x.t)}</span><span class="m">${st}</span><div class="bar"><b style="width:${n?a/n*100:0}%"></b></div></button>`;
+          });
+        });
+      }
+    }else{
+    if(multi){const f=findLesson(curL.id);h+=`<div class="row" style="justify-content:space-between;margin:2px 0 8px"><button class="btn s" data-a="outline" style="margin:0">← Danh sách bài</button><span class="m">${f?esc(f.c.t)+' › '+esc(f.ls.t):''}</span></div>`}
+    if(!lq.length)h+='<p>Bài này chưa có câu hỏi.</p>';
+    else if(qi>=lq.length){const nl=nextLesson();h+=`<p><b>Hoàn thành!</b> Bạn đúng ${score}/${nQL(curL)} câu.</p>${skipped.length?`<p>Bạn đã bỏ qua ${skipped.length} câu.</p><button class="btn" data-a="redo">Làm các câu đã bỏ qua</button>`:''}${nl?`<button class="btn" data-a="nextlsn">Bài tiếp theo: ${esc(nl.ls.t)} ›</button>`:''}${multi?`<button class="btn s" data-a="outline">Về danh sách bài</button>`:''}<button class="btn s" data-a="again">Làm lại từ đầu</button>`}
+    else if(qt(lq[qi])==='reward'){
+      const q=lq[qi],R=REW[q.r]||REW.hint;
+      h+=`<p class="m"><span class="tag">${TL.reward}</span></p><div class="giftbox${sub?' open':''}">${sub?R.i:'🎁'}</div><p class="qtext" style="text-align:center"><b>${esc(q.q)}</b></p>`;
+      if(!sub)h+=`<p class="m" style="text-align:center">Bấm vào hộp quà để mở!</p><div style="text-align:center"><button class="btn" data-a="open">🎁 Mở quà</button></div>`;
+      else h+=(gift==='dup'?`<p class="m" style="text-align:center">Bạn đã nhận phần thưởng này trước đó.</p>`:`<p class="gift" style="text-align:center">Bạn nhận được: ${R.i} ${R.n} (+1)</p>`)+`<p class="m" style="text-align:center">${R.d}</p><div style="text-align:center"><button class="btn" data-a="next">${op+1<ord.length?'Câu tiếp':'Xem kết quả'}</button></div>`;
+    }
+    else if(qt(lq[qi])==='key'){
+      const q=lq[qi],T=L[q.k]?L[q.k].t:'khu vực khác';
+      h+=`<p class="m"><span class="tag">${TL.key}</span></p><div class="giftbox${sub?' open':''}">${sub?'🔓':'🔑'}</div><p class="qtext" style="text-align:center"><b>${esc(q.q)}</b></p>`;
+      if(!sub)h+=`<p class="m" style="text-align:center">Chiếc chìa khóa này sẽ mở một khu vực mới!</p><div style="text-align:center"><button class="btn" data-a="takekey">🔑 Nhặt chìa khóa</button></div>`;
+      else h+=(gift==='dup'?`<p class="m" style="text-align:center">Bạn đã nhặt chìa khóa này trước đó.</p>`:`<p class="gift" style="text-align:center">Bạn nhận được chìa khóa mở khu vực <b>${esc(T)}</b>! 🔓</p>`)+`<div style="text-align:center"><button class="btn" data-a="next">${op+1<ord.length?'Câu tiếp':'Xem kết quả'}</button>${L[q.k]?`<button class="btn s" data-a="gokey" data-v="${esc(q.k)}">Tới ${esc(T)}</button>`:''}</div>`;
+    }
+    else{
+      const q=lq[qi],t=qt(q);
+      h+=`<p class="m">Câu ${qnumL(curL,qi)}/${nQL(curL)} <span class="tag">${TL[t]}</span></p>${hasRew()?rewBar(q,t):''}<p class="qtext"><b>${esc(q.q)}</b></p>${hinted?`<div class="box hint">💡 ${esc(hintText(q))}</div>`:''}`;
+      if(t==='mc'){
+        h+=q.o.map((o,i)=>{const g=hid.includes(i)&&i!==q.a&&i!==picked;return g?`<button class="opt gone" disabled>${esc(o)}</button>`:`<button class="opt ${picked<0?'':i===q.a?'ok':i===picked?'bad':''}" data-a="pick" data-v="${i}">${esc(o)}</button>`}).join('');
+      }else if(t==='multi'){
+        h+=`<p class="m">Chọn tất cả đáp án đúng.</p>`+q.o.map((o,i)=>{
+          if(hid.includes(i))return `<button class="opt gone" disabled>☐ ${esc(o)}</button>`;
+          const on=selm.includes(i),right=q.a.includes(i);
+          const c=sub?(right?'ok':on?'bad':''):(on?'sel':'');
+          const mark=sub?(right?'✔':on?'✘':'☐'):(on?'☑':'☐');
+          return `<button class="opt ${c}" data-a="tog" data-v="${i}">${mark} ${esc(o)}</button>`}).join('');
+        if(!sub)h+=`<button class="btn" data-a="check">Kiểm tra</button>`;
+      }else if(t==='short'){
+        if(!sub)h+=`<input type="text" id="ans" value="${esc(txt)}" placeholder="Nhập câu trả lời của bạn" autocomplete="off"><button class="btn" data-a="submit">Trả lời</button>`;
+        else{h+=`<div class="box">${esc(txt)}</div>`;if(!okq)h+=`<p class="m">Đáp án đúng: <b>${esc(q.a.join(' / '))}</b></p>`}
+      }else{
+        if(!sub)h+=`<textarea id="ans" rows="7" placeholder="Viết câu trả lời của bạn...">${esc(txt)}</textarea><button class="btn" data-a="submit">Nộp bài</button>`;
+        else{
+          h+=`<p class="m">Bài làm của bạn</p><div class="box">${esc(txt)||'(để trống)'}</div><p class="m">Đáp án tham khảo</p><div class="box ref">${esc(q.a)||'(chưa có đáp án tham khảo)'}</div>`;
+          if(sub===1)h+=`<p>Tự đánh giá bài làm của bạn:</p><button class="btn" data-a="gradeok">✔ Tôi làm đúng</button><button class="btn s" data-a="gradebad">✘ Chưa đạt</button>`;
+        }
+      }
+      if(!sub)h+=`<button class="btn s" data-a="skip">${op+1<ord.length?'Bỏ qua câu này ›':'Bỏ qua và kết thúc'}</button>`;
+      const fin=t==='long'?sub===2:sub===1;
+      if(fin)h+=`<p>${okq?'✔ Chính xác!':(t==='long'?'Đã ghi nhận. Hãy đối chiếu lại với đáp án tham khảo.':'✘ Chưa đúng.')}</p><button class="btn" data-a="next">${op+1<ord.length?'Câu tiếp':'Xem kết quả'}</button>${!okq&&inv.retry>0?`<button class="btn s" data-a="use" data-v="retry">🔁 Dùng Thử lại (còn ${inv.retry})</button>`:''}`;
+    }
+    }
+  }else{
+    h+=`<p><b>Thông tin khu vực</b></p><input type="text" id="et" value="${esc(l.t)}" placeholder="Tên khu vực"><textarea id="ed" rows="4" placeholder="Mô tả khu vực">${esc(l.d)}</textarea><button class="btn" data-a="saveinfo">Lưu thông tin</button>`;
+    {const dl=deadlocks();if(dl.length)h+=`<p class="m" style="color:var(--bad)">⚠ Học sinh sẽ không bao giờ mở được: ${dl.map(k=>esc(L[k].t)).join(', ')} (chìa khóa nằm trong một khu vực cũng đang bị khóa).</p>`}
+    {
+      h+=`<p><b>Cấu trúc: chương › bài</b></p>`;
+      const el0=edLesson();
+      L[cur].ch.forEach(c=>{
+        h+=`<div class="chs"><div class="row"><span>📚</span><input type="text" class="chn" data-c="${c.id}" value="${esc(c.t)}" placeholder="Tên chương"><button class="mini" data-a="delch" data-v="${c.id}">${arm==='delch'+c.id?'Bấm lần nữa để xóa':'Xóa chương'}</button></div>`;
+        c.ls.forEach(x=>{const on=el0&&el0.id===x.id;
+          h+=`<div class="lse${on?' on':''}"><button class="lsel" data-a="sel" data-v="${x.id}">${on?'✎ Đang soạn':'Soạn'}</button><input type="text" class="lsn" data-l="${x.id}" value="${esc(x.t)}" placeholder="Tên bài"><span class="m">${nQL(x)} câu</span><button class="mini" data-a="dellsn" data-v="${x.id}">${arm==='dellsn'+x.id?'Chắc chắn?':'Xóa'}</button></div>`});
+        h+=`<button class="btn s" data-a="addlsn" data-v="${c.id}">＋ Thêm bài</button></div>`;
+      });
+      h+=`<button class="btn s" data-a="addch">＋ Thêm chương</button>`;
+    }
+    const el=edLesson(),eloc=el&&findLesson(el.id);
+    if(!el)h+='<p class="m">Chưa có bài nào. Bấm “＋ Thêm chương” để bắt đầu soạn câu hỏi.</p>';
+    let num=0;
+    if(el){
+    const rwc=el.q.filter(x=>qt(x)==='reward').length,kyc=el.q.filter(x=>qt(x)==='key').length;
+    h+=`<p><b>Câu hỏi – ${esc(eloc.c.t)} › ${esc(el.t)} (${nQL(el)}${rwc?` · ${rwc} phần thưởng`:''}${kyc?` · ${kyc} chìa khóa`:''})</b></p>`+(el.q.map((q,i)=>{
+      const t=qt(q),rw=t==='reward'||t==='key',R=REW[q.r]||REW.hint;if(!rw)num++;
+      return `<div class="qi qi2"><div class="qh"><span>${t==='key'?'🔑':rw?'🎁':num+'.'} ${esc(q.q)} <span class="tag">${TL[t]}</span>${t==='reward'?` <span class="tag">${R.i} ${R.n}</span>`:''}${t==='key'?` <span class="tag">→ ${esc(L[q.k]?L[q.k].t:'?')}</span>`:''}${q.o?` <span class="m">(${q.o.length} đáp án)</span>`:''}</span><button data-a="del" data-v="${i}">Xóa</button></div>${rw?'':`<input type="text" class="hi" data-i="${i}" value="${esc(q.h||'')}" placeholder="💡 Gợi ý cho câu này (bỏ trống = gợi ý tự động)">`}</div>`}).join('')||'<p class="m">Chưa có câu hỏi.</p>');
+    const dt=draft.t,isOpt=dt==='mc'||dt==='multi';
+    h+=`<p><b>Thêm câu hỏi mới</b></p><select id="nt">${Object.keys(TL).map(k=>`<option value="${k}" ${k===dt?'selected':''}>${TL[k]}</option>`).join('')}</select><input type="text" id="nq" value="${esc(draft.q)}" placeholder="${dt==='reward'?'Lời nhắn khi mở quà (tùy chọn)':dt==='key'?'Lời nhắn khi nhặt chìa khóa (tùy chọn)':'Nội dung câu hỏi'}">`;
+    if(isOpt){
+      h+=Array.from({length:nOpts},(_,i)=>`<div class="row">${dt==='mc'?`<input type="radio" name="ra" value="${i}" ${i===draft.a?'checked':''}>`:`<input type="checkbox" name="rm" value="${i}" ${draft.m.includes(i)?'checked':''}>`}<input type="text" id="no${i}" value="${esc(draft.o[i]||'')}" placeholder="Đáp án ${String.fromCharCode(65+i)}${i>1?' (tùy chọn)':''}"></div>`).join('')+
+        `<p class="m">${dt==='mc'?'Chọn nút tròn ở đáp án đúng.':'Tích ô vuông ở tất cả đáp án đúng.'}</p>${nOpts<8?'<button class="btn s" data-a="optadd">＋ Thêm đáp án</button>':''}${nOpts>2?'<button class="btn s" data-a="optdel">－ Bớt đáp án</button>':''}`;
+    }else if(dt==='short'){
+      h+=`<textarea id="ns" rows="3" placeholder="Các đáp án được chấp nhận, mỗi dòng một đáp án">${esc(draft.s)}</textarea><p class="m">Không phân biệt hoa/thường và khoảng trắng thừa. Có thể nhập nhiều cách viết đúng, mỗi cách một dòng.</p>`;
+    }else if(dt==='long'){
+      h+=`<textarea id="nl" rows="5" placeholder="Đáp án / ý chính tham khảo (tùy chọn)">${esc(draft.l)}</textarea><p class="m">Câu trả lời dài không chấm tự động: người làm bài sẽ đối chiếu với đáp án tham khảo và tự đánh giá.</p>`;
+    }
+    if(dt==='key'){const opts=Object.keys(L).filter(k=>k!==cur),cu=opts.includes(draft.k)?draft.k:opts[0];h+=`<p class="m">Chìa khóa nằm xen giữa các câu hỏi và không tính vào số thứ tự câu. Khu vực được chọn dưới đây sẽ bị <b>khóa</b> cho tới khi học sinh nhặt được chìa khóa này. Khu vực nào không có chìa khóa nào trỏ tới thì không bị khóa.</p><select id="nk">${opts.map(k=>`<option value="${k}" ${cu===k?'selected':''}>${ICON[k]||'📍'} ${esc(L[k].t)}</option>`).join('')}</select>`}
+    else if(dt==='reward')h+=`<p class="m">Phần thưởng nằm xen giữa các câu hỏi và không tính vào số thứ tự câu (ví dụ: Câu 1 – Câu 2 – 🎁 – Câu 3). Học sinh mở quà để nhận:</p><select id="nr">${['hint','fifty','retry'].map(k=>`<option value="${k}" ${(draft.r||'hint')===k?'selected':''}>${REW[k].i} ${REW[k].n} – ${REW[k].d}</option>`).join('')}</select>`;
+    else h+=`<p><b>💡 Gợi ý</b></p><input type="text" id="nh" value="${esc(draft.h)}" placeholder="Gợi ý cho câu này"><p class="m">Học sinh xem gợi ý bằng 💡 Gợi ý nhận từ hộp quà. Bỏ trống thì hệ thống tự tạo gợi ý.</p>`;
+    h+=`<button class="btn" data-a="add">Thêm câu hỏi</button>${emsg?`<p class="m">${esc(emsg)}</p>`:''}`;
+    }
+  }
+  P.innerHTML=h;renderProg();syncQuiz();
+}
+function readDraft(){
+  const g=x=>P.querySelector(x);
+  draft.q=g('#nq').value;
+  if(draft.t==='mc'||draft.t==='multi'){
+    draft.o=Array.from({length:nOpts},(_,i)=>{const e=g('#no'+i);return e?e.value:''});
+    if(draft.t==='mc'){const r=g('input[name=ra]:checked');draft.a=r?+r.value:0}
+    else draft.m=Array.from(P.querySelectorAll('input[name=rm]:checked')).map(e=>+e.value);
+  }else if(draft.t==='short'){const e=g('#ns');draft.s=e?e.value:''}
+  else{const e=g('#nl');draft.l=e?e.value:''}
+  const eh=g('#nh');if(eh)draft.h=eh.value;
+  const er=g('#nr');if(er)draft.r=er.value;
+  const ek=g('#nk');if(ek)draft.k=ek.value;
+}
+function applyInfo(k,t,d){
+  const l=L[k],old=LB(k);
+  if(t&&t!==l.t){l.t=t;l.lbl=t;labels.forEach(i=>{if(i.e.textContent===old)i.e.textContent=t})}
+  l.d=d;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('quizing')){const b=P.querySelector('[data-a=close]');if(b)b.click()}});
+P.addEventListener('change',e=>{
+  if(e.target.id==='nt'){readDraft();draft.t=e.target.value;emsg='';render()}
+  else if(e.target.classList.contains('hi')&&cur){const q=edQ()[+e.target.dataset.i];if(q){const v=e.target.value.trim();if(v)q.h=v;else delete q.h;save()}}
+  else if(e.target.classList.contains('chn')&&cur){const c=L[cur].ch.find(x=>x.id===e.target.dataset.c);if(c){c.t=e.target.value.trim()||c.t;save();render()}}
+  else if(e.target.classList.contains('lsn')&&cur){const f=findLesson(e.target.dataset.l);if(f){f.ls.t=e.target.value.trim()||f.ls.t;save();render()}}
+});
+P.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans'&&e.target.tagName==='INPUT'){e.preventDefault();const b=P.querySelector('[data-a=submit]');if(b)b.click()}});
+P.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,l=cur&&L[cur],lq=curL?curL.q:[];
+  if(a==='close'){P.style.display='none';clearSel();renderProg();syncQuiz();return}
+  if(a!=='delch'&&a!=='dellsn')arm='';
+  if(tab==='edit'&&P.querySelector('#nq'))readDraft();
+  if(tab==='quiz'&&P.querySelector('#ans'))txt=P.querySelector('#ans').value;
+  if(a==='tab'){tab=v;emsg=''}
+  else if(a==='pick'){if(picked>=0)return;picked=+v;sub=1;okq=picked===lq[qi].a;if(okq)score++;else hid.push(picked);rec(curL.id,qi,okq)}
+  else if(a==='tog'){if(sub)return;const i=+v,k=selm.indexOf(i);if(k>=0)selm.splice(k,1);else selm.push(i)}
+  else if(a==='check'){
+    if(sub)return;const q=lq[qi];
+    if(!selm.length)return;
+    okq=selm.length===q.a.length&&q.a.every(i=>selm.includes(i));sub=1;if(okq)score++;rec(curL.id,qi,okq)}
+  else if(a==='submit'){
+    if(sub)return;const q=lq[qi];
+    if(qt(q)==='short'){
+      if(!txt.trim())return;
+      okq=q.a.some(x=>nz(x)===nz(txt));sub=1;if(okq)score++;rec(curL.id,qi,okq);
+    }else sub=1;
+  }
+  else if(a==='gradeok'||a==='gradebad'){if(sub!==1)return;okq=a==='gradeok';sub=2;if(okq)score++;rec(curL.id,qi,okq)}
+  else if(a==='next')advance();
+  else if(a==='lesson'){const f=findLesson(v);if(!f||f.k!==cur)return;saveSess();startLesson(f.ls)}
+  else if(a==='outline'){saveSess();curL=null}
+  else if(a==='nextlsn'){const nl=nextLesson();if(nl){saveSess();startLesson(nl.ls)}}
+  else if(a==='sel'){edLid=v}
+  else if(a==='addch'){const c={id:uid(),t:'Chương '+(l.ch.length+1),ls:[{id:uid(),t:'Bài 1',q:[]}]};l.ch.push(c);edLid=c.ls[0].id;save()}
+  else if(a==='addlsn'){const c=l.ch.find(x=>x.id===v);if(c){const n={id:uid(),t:'Bài '+(c.ls.length+1),q:[]};c.ls.push(n);edLid=n.id;save()}}
+  else if(a==='delch'){if(arm!==a+v)arm=a+v;else{l.ch=l.ch.filter(x=>x.id!==v);arm='';edLid=null;save()}}
+  else if(a==='dellsn'){if(arm!==a+v)arm=a+v;else{l.ch.forEach(c=>{c.ls=c.ls.filter(x=>x.id!==v)});arm='';edLid=null;save()}}
+  else if(a==='again'){qi=0;score=0;resetQ();resetRound(curL);prog[curL.id]=Array.from(prog[curL.id]||[],v=>v==='gift'?v:undefined)}
+  else if(a==='redo'){ord=skipped.slice();skipped=[];op=0;qi=ord[0];resetQ()}
+  else if(a==='skip'){if(sub)return;rec(curL.id,qi,'skip');skipped.push(qi);advance()}
+  else if(a==='takekey'){
+    const q=lq[qi];if(!q||qt(q)!=='key'||sub)return;
+    const key=curL.id+':'+qi;sub=1;okq=true;
+    if(gotR[key])gift='dup';else{gotR[key]=true;gift='key'}
+    if(L[q.k])keyed[q.k]=true;
+    rec(curL.id,qi,'gift');refreshLocks();
+  }
+  else if(a==='gokey'){select(v);return}
+  else if(a==='open'){
+    const q=lq[qi];if(!q||qt(q)!=='reward'||sub)return;
+    const k=REW[q.r]?q.r:'hint',key=cur+':'+qi;
+    sub=1;okq=true;
+    if(gotR[key])gift='dup';else{gotR[key]=true;inv[k]++;gift=k}
+    rec(curL.id,qi,'gift');
+  }
+  else if(a==='use'){
+    const q=lq[qi];if(!q)return;
+    if(v==='hint'){if(sub||hinted||inv.hint<1)return;inv.hint--;hinted=true}
+    else if(v==='fifty'){
+      if(sub||inv.fifty<1)return;const w=wrongVis(q);if(w.length<2)return;
+      hid.push(...w.sort(()=>Math.random()-.5).slice(0,Math.ceil(w.length/2)));
+      selm=selm.filter(i=>!hid.includes(i));inv.fifty--;
+    }else if(v==='retry'){
+      if(!sub||okq||inv.retry<1)return;if(qt(q)==='long'&&sub!==2)return;
+      inv.retry--;picked=-1;sub=0;selm=[];txt='';okq=false;gift=null;if(prog[curL.id])prog[curL.id][qi]=undefined;
+    }
+  }
+  else if(a==='del'){edQ().splice(+v,1);save();emsg=''}
+  else if(a==='saveinfo'){
+    const t=P.querySelector('#et').value.trim(),d=P.querySelector('#ed').value.trim();
+    if(!t)emsg='Tên khu vực không được để trống.';else{applyInfo(cur,t,d);save();emsg='Đã lưu thông tin khu vực.'}
+  }
+  else if(a==='optadd'){if(nOpts<8)nOpts++}
+  else if(a==='optdel'){if(nOpts>2){nOpts--;draft.o.length=Math.min(draft.o.length,nOpts);if(draft.a>=nOpts)draft.a=nOpts-1;draft.m=draft.m.filter(i=>i<nOpts)}}
+  else if(a==='add'){
+    const q=draft.q.trim(),dt=draft.t;
+    if(dt==='reward'){edQ().push({t:'reward',q:q||'Chúc mừng! Bạn nhận được một phần thưởng.',r:REW[draft.r]?draft.r:'hint'});save();draft=newDraft(dt);emsg='Đã thêm phần thưởng.'}
+    else if(dt==='key'){const opts=Object.keys(L).filter(k=>k!==cur),tk=opts.includes(draft.k)?draft.k:opts[0];edQ().push({t:'key',q:q||'Bạn tìm thấy một chiếc chìa khóa!',k:tk});save();draft=newDraft(dt);emsg='Đã thêm chìa khóa mở khu vực '+L[tk].t+'.'}
+    else if(!q)emsg='Cần nhập nội dung câu hỏi.';
+    else if(dt==='short'){
+      const ans=draft.s.split('\n').map(x=>x.trim()).filter(Boolean);
+      if(!ans.length)emsg='Cần nhập ít nhất 1 đáp án đúng.';
+      else{edQ().push(Object.assign({t:'short',q,a:ans},dx()));save();draft=newDraft(dt);emsg='Đã thêm câu hỏi.'}
+    }else if(dt==='long'){
+      edQ().push(Object.assign({t:'long',q,a:draft.l.trim()},dx()));save();draft=newDraft(dt);emsg='Đã thêm câu hỏi.';
+    }else{
+      const raw=Array.from({length:nOpts},(_,i)=>(draft.o[i]||'').trim()),idx=raw.map((v,i)=>v?i:-1).filter(i=>i>=0),o=idx.map(i=>raw[i]);
+      if(o.length<2)emsg='Cần ít nhất 2 đáp án.';
+      else if(dt==='mc'){
+        if(!raw[draft.a])emsg='Đáp án đúng không được để trống.';
+        else{edQ().push(Object.assign({q,o,a:idx.indexOf(draft.a)},dx()));save();draft=newDraft(dt);emsg='Đã thêm câu hỏi.'}
+      }else{
+        const a=draft.m.filter(i=>raw[i]).map(i=>idx.indexOf(i)).sort((x,y)=>x-y);
+        if(!a.length)emsg='Cần chọn ít nhất 1 đáp án đúng.';
+        else{edQ().push(Object.assign({t:'multi',q,o,a},dx()));save();draft=newDraft(dt);emsg='Đã thêm câu hỏi.'}
+      }
+    }
+  }
+  render();
+});
+
+/* ===== MENU & CHẾ ĐỘ ===== */
+let mode='menu';const done={},hp=document.getElementById('hp'),$=id=>document.getElementById(id);
+const ICON={A:'🔬',B:'💻',C:'📚',K:'🏢',T:'🏬',gym:'🏟️',pickle:'🏓',field:'⚽',track:'🏃',gate:'🚪',hall:'🎭',court:'🏀',parking:'🅿️',geo:'🧭',yard:'🚩',flower:'🌷',bus:'🚌',study:'📖',corridor:'🏛️'};
+const prog={},PG=$('prog');   /* prog[khuVực][chỉ số câu] = true (đúng) | false (sai) | undefined (chưa làm) */
+function rec(k,i,ok){(prog[k]=prog[k]||[])[i]=ok}
+function renderProg(){
+  let tot=0,ans=0,ok=0,skt=0,areas=0,doneA=0,perfA=0,lockA=0;
+  const items=Object.keys(L).map((k,idx)=>{
+    const locked=isAreaLocked(k),LS=lessonsOf(k).filter(x=>x.ls.q.length>0);
+    let n=0,a=0,c=0,sk=0,g=0,rw=0,kg=0,ky=0;
+    const les=LS.map(x=>{
+      const r=prog[x.ls.id]||[];let num=0,la=0,lc=0,ln=0;
+      const dots=x.ls.q.map((it,i)=>{const v=r[i],t=qt(it);
+        if(t==='reward'){rw++;const R=REW[it.r]||REW.hint;if(v==='gift')g++;
+          return `<i class="gf${v==='gift'?' got':''}" title="${v==='gift'?'Phần thưởng: '+R.n+' (đã nhận)':'Phần thưởng (chưa mở)'}">🎁</i>`}
+        if(t==='key'){ky++;if(v==='gift')kg++;
+          return `<i class="gf${v==='gift'?' got':''}" title="${v==='gift'?'Chìa khóa mở '+esc(L[it.k]?L[it.k].t:'')+' (đã nhặt)':'Chìa khóa (chưa nhặt)'}">🔑</i>`}
+        num++;ln++;
+        if(v===true||v===false){la++;if(v)lc++}else if(v==='skip')sk++;
+        const st=v===true?'ok':v===false?'no':v==='skip'?'sk':'',tx=v===true?'đúng':v===false?'sai':v==='skip'?'bỏ qua':'chưa làm';
+        return `<i class="${st}" title="Câu ${num}: ${tx}">${num}</i>`}).join('');
+      n+=ln;a+=la;c+=lc;
+      return{x,dots,la,ln};
+    });
+    tot+=n;ans+=a;ok+=c;skt+=sk;
+    const full=n>0&&a===n,perfect=full&&c===n;
+    if(n>0)areas++;if(full)doneA++;if(perfect)perfA++;if(locked)lockA++;
+    const on=P.style.display==='block'&&cur===k;
+    const base=!n?'Chưa có câu hỏi':(perfect?'Đúng hết tất cả các câu 🎉':(a||sk?`Đúng ${c}/${a} câu đã làm${sk?' · Bỏ qua '+sk:''}`:'Chưa làm câu nào'));
+    const holders=keyHolders(k).filter(h=>h!==k).map(h=>esc(L[h].t)).join(', ');
+    const sub=locked?`🔒 Đang khóa · tìm chìa khóa ở ${holders}`:base+(rw?` · 🎁 ${g}/${rw}`:'')+(ky?` · 🔑 ${kg}/${ky}`:'')+(les.length>1?` · ${les.length} bài`:'');
+    let body='';
+    if(n&&!locked){
+      body=`<div class="bar"><b style="width:${a/n*100}%"></b></div>`;
+      if(les.length===1)body+=`<div class="dots">${les[0].dots}</div>`;
+      else{let lastC=null;les.forEach(z=>{
+        if(z.x.c!==lastC){lastC=z.x.c;body+=`<div class="chp">${esc(z.x.c.t)}</div>`}
+        body+=`<div class="lrow" data-pa="${k}" data-pl="${z.x.ls.id}"><span>${esc(z.x.ls.t)}</span><span class="m">${z.ln?z.la+'/'+z.ln:'—'}</span></div><div class="dots">${z.dots}</div>`});}
+    }
+    const html=`<div class="pr${on?' on':''}${full?' full':''}${perfect?' perfect':''}${n?'':' empty'}${locked?' locked':''}" data-pa="${k}"><div class="hd"><span class="ic">${locked?'🔒':ICON[k]||'📍'}</span><div class="tt"><div class="nm">${esc(L[k].t)}</div><div class="m">${sub}</div></div><span class="cnt">${locked?'🔒':n?(full?'✔ ':'')+a+'/'+n:'—'}</span></div>${body}</div>`;
+    return{html,perfect,idx};
+  });
+  items.sort((x,y)=>(x.perfect-y.perfect)||(x.idx-y.idx));   /* khu vực đúng hết được đẩy xuống cuối */
+  PG.innerHTML=`<button class="x" data-pa="">✕</button><h3>Tiến độ làm bài</h3><p class="m">Đã làm ${ans}/${tot} câu · Đúng ${ok} câu${skt?' · Bỏ qua '+skt+' câu':''}</p><div class="bar big"><b style="width:${tot?ans/tot*100:0}%"></b></div><p class="m">Khu vực hoàn thành ${doneA}/${areas}${perfA?' · '+perfA+' khu vực đúng hết':''}${lockA?' · 🔒 '+lockA+' khu vực đang khóa':''}</p><div class="bar big area"><b style="width:${areas?doneA/areas*100:0}%"></b></div><p class="m">🎁 Phần thưởng đang có: ${REW.hint.i} ${inv.hint} · ${REW.fifty.i} ${inv.fifty} · ${REW.retry.i} ${inv.retry}</p><div class="legend"><span><i class="ok"></i>Đúng</span><span><i class="no"></i>Sai</span><span><i class="sk"></i>Bỏ qua</span><span><i></i>Chưa làm</span><span><i class="gf">🎁</i>Phần thưởng</span><span><i class="gf">🔑</i>Chìa khóa</span></div>`+items.map(x=>x.html).join('');
+}
+$('pg').onclick=()=>{document.body.classList.toggle('pg');renderProg()};
+PG.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pa]');if(!b)return;const k=b.dataset.pa;
+  if(!k){document.body.classList.remove('pg');return}
+  if(clickable.some(m=>m.userData.id===k)){select(k);const f=b.dataset.pl&&findLesson(b.dataset.pl);if(f&&cur===k&&f.k===k){startLesson(f.ls);render()}}
+});
+function updateHud(){
+  if(mode==='edit'){hp.textContent='Chế độ soạn · Chạm vào một khu vực để sửa thông tin và soạn câu hỏi · WASD/mũi tên: di chuyển';return}
+  let tot=0,got=0,n=0,dn=0;
+  for(const k in L)for(const x of lessonsOf(k)){const q=nQL(x.ls);if(!q)continue;n++;tot+=q;if(done[x.ls.id]!==undefined){dn++;got+=Math.min(done[x.ls.id],q)}}
+  hp.textContent='Chế độ làm bài · Chạm vào một khu vực để làm câu hỏi · WASD/mũi tên: di chuyển · Hoàn thành '+dn+'/'+n+' bài · Điểm '+got+'/'+tot;
+}
+function setMode(m){if(m==='play')unlocked=false;if(m==='edit'&&isLocked()){requireUnlock(()=>setMode('edit'),'Phần soạn câu hỏi đang được bảo vệ bằng mật khẩu.');return}saveSess();if(m==='edit')resetPlay();mode=m;cur=null;curL=null;document.body.classList.toggle('menu',m==='menu');controls.autoRotate=m==='menu';controls.autoRotateSpeed=.5;clearSel();P.style.display='none';updateHud();document.body.classList.toggle('play',m==='play');document.body.classList.toggle('edit',m==='edit');renderProg();syncQuiz();refreshLocks()}
+$('m-play').onclick=()=>setMode('play');
+$('m-add').onclick=()=>setMode('edit');
+$('mn').onclick=()=>setMode('menu');
+const openIO=()=>{$('io').classList.add('on');$('iotxt').value='';$('io-msg').textContent=''};
+$('m-io').onclick=()=>{if(isLocked())requireUnlock(openIO,'Phần xuất / nhập câu hỏi chứa đáp án nên được bảo vệ bằng mật khẩu.');else openIO()};
+$('io-close').onclick=()=>$('io').classList.remove('on');
+const ioMsg=t=>{$('io-msg').textContent=t};
+function validQ(x){
+  if(!x)return false;const t=x.t||'mc';if(t==='reward'){if(!REW[x.r])x.r='hint';if(typeof x.q!=='string'||!x.q)x.q='Chúc mừng! Bạn nhận được một phần thưởng.';return true}if(t==='key'){if(typeof x.k!=='string'||!L[x.k])return false;if(typeof x.q!=='string'||!x.q)x.q='Bạn tìm thấy một chiếc chìa khóa!';return true}if(!x.q)return false;if(x.h!==undefined&&typeof x.h!=='string')delete x.h;delete x.r;const okO=Array.isArray(x.o)&&x.o.length>1;
+  if(t==='mc')return okO&&x.a>=0&&x.a<x.o.length;
+  if(t==='multi')return okO&&Array.isArray(x.a)&&x.a.length>0&&x.a.every(i=>Number.isInteger(i)&&i>=0&&i<x.o.length);
+  if(t==='short')return Array.isArray(x.a)&&x.a.length>0&&x.a.every(z=>typeof z==='string'&&z.trim());
+  if(t==='long'){if(x.a===undefined)x.a='';return typeof x.a==='string'}
+  return false;
+}
+/* ===== MẬT KHẨU cho phần đặt câu hỏi (Soạn câu hỏi + Xuất/Nhập file, nơi lộ đáp án) =====
+   Chỉ lưu "dấu kiểm tra" một chiều (PBKDF2-SHA256) của mật khẩu, không lưu mật khẩu. Tệp JSON xuất ra là tệp thường. */
+let lockV=null,unlocked=false,unlockCb=null;
+try{const v=JSON.parse(localStorage.getItem('gc-lock')||'null');if(v&&v.salt&&v.h&&v.iter)lockV=v}catch(e){}
+function isLocked(){return !!lockV&&!unlocked}
+function persistLock(){try{if(lockV)localStorage.setItem('gc-lock',JSON.stringify(lockV));else localStorage.removeItem('gc-lock')}catch(e){}}
+const hasCrypto=()=>!!(window.crypto&&crypto.subtle);
+const b64=u=>{let t='';u.forEach(c=>t+=String.fromCharCode(c));return btoa(t)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function vHash(pw,salt,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode('lock:'+pw),'PBKDF2',false,['deriveBits']);
+  return b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,256)));
+}
+async function mkVerifier(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iter=250000;return{salt:b64(salt),iter,h:await vHash(pw,salt,iter)}}
+async function checkPw(pw){return !lockV||(await vHash(pw,unb64(lockV.salt),Math.min(Math.max(lockV.iter|0,1000),2000000)))===lockV.h}
+function refreshPw(){$('pw').textContent=lockV?'🔒 Mật khẩu: đã đặt':'🔓 Đặt mật khẩu'}
+
+/* hộp thoại nhập mật khẩu để mở khóa */
+function requireUnlock(cb,note){
+  unlockCb=cb;$('ul-note').textContent=note||'Phần đặt câu hỏi đang được bảo vệ. Nhập mật khẩu để tiếp tục.';
+  $('ul-pw').value='';$('ul-msg').textContent='';$('unl').classList.add('on');$('ul-pw').focus();
+}
+async function doUnlock(){
+  const pw=$('ul-pw').value;if(!pw){$('ul-msg').textContent='Hãy nhập mật khẩu.';return}
+  if(!hasCrypto()){$('ul-msg').textContent='Trình duyệt này không hỗ trợ kiểm tra mật khẩu.';return}
+  let ok=false;try{ok=await checkPw(pw)}catch(e){}
+  if(!ok){$('ul-msg').textContent='Sai mật khẩu.';$('ul-pw').select();return}
+  unlocked=true;$('ul-pw').value='';$('unl').classList.remove('on');
+  const cb=unlockCb;unlockCb=null;if(cb)cb();
+}
+$('ul-ok').onclick=doUnlock;
+$('ul-pw').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doUnlock()}});
+$('ul-cancel').onclick=()=>{unlockCb=null;$('ul-pw').value='';$('unl').classList.remove('on')};
+
+/* đặt / đổi / gỡ / khóa ngay */
+const pwMsg=t=>{$('pw-msg').textContent=t};
+function openPwModal(){$('pw1').value='';$('pw2').value='';pwMsg(lockV?'Đang có mật khẩu. Nhập mật khẩu mới để đổi, hoặc bấm "Gỡ mật khẩu".':'');$('pw-lock').style.display=lockV?'':'none';$('pw-clear').style.display=lockV?'':'none';$('pwm').classList.add('on');$('pw1').focus()}
+function openPw(){if(isLocked())requireUnlock(openPwModal,'Cần mật khẩu hiện tại để đổi hoặc gỡ mật khẩu.');else openPwModal()}
+$('pw').onclick=openPw;
+$('pw-close').onclick=()=>$('pwm').classList.remove('on');
+$('pw-clear').onclick=()=>{lockV=null;unlocked=false;persistLock();refreshPw();$('pwm').classList.remove('on')};
+$('pw-lock').onclick=()=>{if(!lockV)return;unlocked=false;$('pwm').classList.remove('on');$('io').classList.remove('on');if(mode==='edit')setMode('menu')};
+$('pw-save').onclick=async()=>{
+  const a=$('pw1').value,b=$('pw2').value;
+  if(a.length<6){pwMsg('Mật khẩu cần có ít nhất 6 ký tự.');return}
+  if(a!==b){pwMsg('Hai lần nhập mật khẩu chưa khớp.');return}
+  if(!hasCrypto()){pwMsg('Trình duyệt này không hỗ trợ nên không đặt được mật khẩu.');return}
+  try{lockV=await mkVerifier(a)}catch(e){pwMsg('Không tạo được mật khẩu, thử lại.');return}
+  persistLock();unlocked=true;refreshPw();$('pw1').value='';$('pw2').value='';$('pwm').classList.remove('on');
+};
+
+/* nhập / xuất tệp JSON thường */
+function toChapters(v){
+  if(v&&Array.isArray(v.ch))return v.ch.filter(c=>c&&typeof c==='object').map(c=>({id:uid(),t:String(c.t||'Chương'),ls:(Array.isArray(c.ls)?c.ls:[]).filter(x=>x&&typeof x==='object').map(x=>({id:uid(),t:String(x.t||'Bài'),q:(Array.isArray(x.q)?x.q:[]).filter(validQ)}))}));
+  const arr=Array.isArray(v)?v:v&&Array.isArray(v.q)?v.q:null;   /* định dạng cũ: danh sách câu hỏi phẳng */
+  return arr?[{id:uid(),t:'Chương 1',ls:[{id:uid(),t:'Bài 1',q:arr.filter(validQ)}]}]:null;
+}
+function importText(t){
+  const hm=/<script type="application\/json" id="seed">([\s\S]*?)<\/script>/.exec(t);
+  if(hm){   /* tệp HTML đã xuất */
+    try{const sd=JSON.parse(hm[1]);
+      if(!sd||!sd.ch){ioMsg('Tệp HTML này là bản gốc, chưa có dữ liệu chỉnh sửa để nhập.');return}
+      applySeed(sd);let n=0;for(const k in L)n+=nQ(k);
+      resetPlay();save();updateHud();refreshLocks();ioMsg('Đã nhập dữ liệu từ tệp HTML ('+n+' câu hỏi).')}
+    catch(e){ioMsg('Không đọc được dữ liệu trong tệp HTML.')}
+    return;
+  }
+  try{const o=JSON.parse(t);
+    if(o&&o.geocaching==='encrypted'){ioMsg('Tệp này được mã hóa bởi phiên bản trước và không còn được hỗ trợ. Hãy dùng tệp JSON thường.');return}
+    let n=0;
+    for(const k in o){
+      const v=o[k];if(!L[k])continue;const chs=toChapters(v);if(!chs)continue;
+      L[k].ch=chs;n+=nQ(k);
+      if(v&&!Array.isArray(v))applyInfo(k,typeof v.t==='string'?v.t.trim():'',typeof v.d==='string'?v.d:L[k].d);
+    }
+    resetPlay();save();updateHud();refreshLocks();ioMsg('Đã nhập '+n+' câu hỏi.')}catch(e){ioMsg('Tệp hoặc nội dung JSON không hợp lệ.')}
+}
+function seedJson(){const sd={stamp:String(Date.now()),ch:{},info:{}};for(const k in L){sd.ch[k]=L[k].ch;sd.info[k]={t:L[k].t,d:L[k].d,lbl:L[k].lbl||null}}return JSON.stringify(sd).replace(/</g,'\\u003c')}
+function buildHtml(){return SRC.replace(/(<script type="application\/json" id="seed">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+seedJson()+b)}
+$('io-exp').onclick=()=>{
+  const h=buildHtml();
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='mo-hinh-3d-online-geocaching.html';document.body.appendChild(a);a.click();a.remove();
+    ioMsg('Đã tạo tệp mo-hinh-3d-online-geocaching.html (đã nhúng sẵn câu hỏi và thông tin khu vực). Nếu trình duyệt không tải xuống, bấm “Hiện mã HTML để sao chép” rồi dán vào một tệp .html.')}
+  catch(e){ioMsg('Không tải được tệp, hãy bấm “Hiện mã HTML để sao chép” rồi dán vào một tệp .html.')}
+};
+$('io-show').onclick=()=>{$('iotxt').value=buildHtml();ioMsg('Đã hiện mã HTML trong ô văn bản: sao chép toàn bộ và lưu thành tệp .html.')};
+$('io-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('iotxt').value=r.result;importText(r.result)};r.onerror=()=>ioMsg('Không đọc được tệp.');r.readAsText(f);e.target.value=''};
+$('io-imp').onclick=()=>importText($('iotxt').value);
+$('toast').addEventListener('click',e=>{if(e.target.id==='toast-go'&&toastGo){const g=toastGo;$('toast').classList.remove('on');select(g)}});
+refreshPw();
+setMode('menu');
+
+/* ===== DI CHUYỂN CAMERA BẰNG BÀN PHÍM (WASD / mũi tên, giữ Shift để đi nhanh) ===== */
+const camKeys=new Set(),CAMMAP={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+let camFast=false,camLast=performance.now();
+const camFw=new THREE.Vector3(),camRt=new THREE.Vector3(),camMv=new THREE.Vector3(),camUp=new THREE.Vector3(0,1,0),camNt=new THREE.Vector3();
+function camTyping(e){const t=e.target;return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)}
+addEventListener('keydown',e=>{
+  const k=CAMMAP[e.code];if(!k||e.ctrlKey||e.metaKey||e.altKey||camTyping(e))return;
+  if(document.body.classList.contains('quizing'))return;
+  camKeys.add(k);camFast=e.shiftKey;e.preventDefault();
+});
+addEventListener('keyup',e=>{const k=CAMMAP[e.code];if(k)camKeys.delete(k);camFast=e.shiftKey});
+addEventListener('blur',()=>camKeys.clear());
+function moveCam(){
+  const now=performance.now(),dt=Math.min((now-camLast)/1000,.1);camLast=now;
+  if(!camKeys.size)return;
+  if(document.body.classList.contains('quizing')){camKeys.clear();return}
+  const f=(camKeys.has('f')?1:0)-(camKeys.has('b')?1:0),r=(camKeys.has('r')?1:0)-(camKeys.has('l')?1:0);
+  if(!f&&!r)return;
+  camera.getWorldDirection(camFw);camFw.y=0;
+  if(camFw.lengthSq()<1e-4){camFw.copy(camUp).applyQuaternion(camera.quaternion);camFw.y=0}   /* nhìn thẳng xuống: dùng hướng "lên" của màn hình */
+  camFw.normalize();camRt.crossVectors(camFw,camUp).normalize();
+  camMv.set(0,0,0).addScaledVector(camFw,f).addScaledVector(camRt,r).normalize();
+  const sp=Math.max(camera.position.distanceTo(controls.target),8)*.9*(camFast?2.5:1)*dt;
+  camNt.copy(controls.target).addScaledVector(camMv,sp);
+  camNt.x=Math.max(-90,Math.min(90,camNt.x));camNt.z=Math.max(-90,Math.min(90,camNt.z));
+  camNt.sub(controls.target);                     /* phần dịch chuyển thực sau khi giới hạn biên */
+  controls.target.add(camNt);camera.position.add(camNt);
+}
+
+/* ===== VÒNG LẶP ===== */
+function frame(){
+  requestAnimationFrame(frame);moveCam();controls.update();vane.rotation.y=Math.sin(performance.now()/1800)*.8+.6;
+  labels.forEach(i=>{const v=i.p.clone().project(camera);i.e.style.left=(v.x*.5+.5)*W+'px';i.e.style.top=(-v.y*.5+.5)*H+'px';i.e.style.display=v.z<1?'block':'none'});
+  renderer.render(scene,camera);
+}
+frame();
+function fit(){
+  const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight;
+  if(!w||!h)return;W=w;H=h;lineMat.resolution.set(W,H);camera.aspect=W/H;camera.updateProjectionMatrix();renderer.setSize(W,H,false);
+}
+fit();
+addEventListener('resize',fit);
+try{new ResizeObserver(fit).observe(document.documentElement)}catch(e){}
+[100,500,1500].forEach(t=>setTimeout(fit,t));
+</script>
+</body>
+</html>
